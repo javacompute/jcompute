@@ -163,7 +163,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
         void recur(final int dimIndex){
             if(dimIndex == v.length-4) {
                 final int lRange = dim[dimIndex];
-                for(int l=dim[dimIndex-1]+1; l<lRange; ++l){
+                for(int l=v[dimIndex-1]+1; l<lRange; ++l){
                     v[dimIndex] = l;
                     final int kRange = dim[dimIndex+1];
                     for(int k=l+1; k<kRange; ++k){
@@ -181,7 +181,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
                 }
                 return;
             }
-            for(int i=dim[dimIndex-1]+1; i<dim[dimIndex]; ++i){
+            for(int i=v[dimIndex-1]+1; i<dim[dimIndex]; ++i){
                 v[dimIndex] = i;
                 recur(dimIndex + 1);
             }
@@ -198,19 +198,27 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
                 final int lRange = dim[dimIndex];
                 for(int l=0; l<lRange; ++l){
                     v[dimIndex] = l;
-                    if(!testBranch(v, dimIndex + 1)) continue;
+                    if(!testBranch(v, dimIndex + 1)) {
+                        continue;
+                    }
                     final int kRange = dim[dimIndex+1];
                     for(int k=0; k<kRange; ++k){
                         v[dimIndex+1] = k;
-                        if(!testBranch(v, dimIndex + 2)) continue;
+                        if(!testBranch(v, dimIndex + 2)) {
+                            continue;
+                        }
                         final int jRange = dim[dimIndex+2];
                         for(int j=0; j<jRange; ++j){
                             v[dimIndex+2] = j;
-                            if(!testBranch(v, dimIndex + 3)) continue;
+                            if(!testBranch(v, dimIndex + 3)) {
+                                continue;
+                            }
                             final int iRange = dim[dimIndex+3];
                             for(int i=0; i<iRange; ++i){
                                 v[dimIndex+3] = i;
-                                if(!testBranch(v, dimIndex + 4)) continue;
+                                if(!testBranch(v, dimIndex + 4)) {
+                                    continue;
+                                }
                                 intConsumer.accept(v);
                             }
                         }
@@ -238,21 +246,29 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
         void recur(final int dimIndex){
             if(dimIndex == v.length-4) {
                 final int lRange = dim[dimIndex];
-                for(int l=dim[dimIndex-1]+1; l<lRange; ++l){
+                for(int l=v[dimIndex-1]+1; l<lRange; ++l){
                     v[dimIndex] = l;
-                    if(!testBranch(v, dimIndex + 1)) continue;
+                    if(!testBranch(v, dimIndex + 1)) {
+                        continue;
+                    }
                     final int kRange = dim[dimIndex+1];
                     for(int k=l+1; k<kRange; ++k){
                         v[dimIndex+1] = k;
-                        if(!testBranch(v, dimIndex + 2)) continue;
+                        if(!testBranch(v, dimIndex + 2)) {
+                            continue;
+                        }
                         final int jRange = dim[dimIndex+2];
                         for(int j=k+1; j<jRange; ++j){
                             v[dimIndex+2] = j;
-                            if(!testBranch(v, dimIndex + 3)) continue;
+                            if(!testBranch(v, dimIndex + 3)) {
+                                continue;
+                            }
                             final int iRange = dim[dimIndex+3];
                             for(int i=j+1; i<iRange; ++i){
                                 v[dimIndex+3] = i;
-                                if(!testBranch(v, dimIndex + 4)) continue;
+                                if(!testBranch(v, dimIndex + 4)) {
+                                    continue;
+                                }
                                 intConsumer.accept(v);
                             }
                         }
@@ -260,7 +276,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
                 }
                 return;
             }
-            for(int i=dim[dimIndex-1]+1; i<dim[dimIndex]; ++i){
+            for(int i=v[dimIndex-1]+1; i<dim[dimIndex]; ++i){
                 v[dimIndex] = i;
                 if(testBranch(v, dimIndex + 1)) {
                     recur(dimIndex + 1);

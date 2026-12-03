@@ -31,22 +31,23 @@ import jcompute.core.util.function.PrefixedMultiIntConsumer;
 ///Given multiple indices, an index space is spanned with index ranges `n0` x `n1` x ...
 ///
 ///For indices `i` ranging from 0 to `(n0-1)`, `j` from 0 to `(n1-1)`, and so on,
-///the Cartesian product forms all possible ordered tuples `(i, j, k, ...)`.
+///the Cartesian product forms all possible tuples `(i, j, k, ...)`.
 ///
 ///Example:
-/// ```
+/// ```java
 ///  // print all 3 x 2 (index) tuples
 ///  var indexSpace = IndexSpace.create(3, 2);
 ///  indexSpace.forEachSequential(tuple->System.out.println("tuple: %d, %d".formatted(tuple[0], tuple[1])));
 /// ```
-///Caveats / Future Work:
-///- no branch filtering
 public interface IndexSpace {
 
+    @Deprecated
     enum IndexOrder {
         /// Unconstraint, meaning all tuples are considered.
+        @Deprecated
         ANY,
         /// Only tuples are considered, where index<sub>0</sub> < index<sub>1</sub> < ...
+        @Deprecated
         ASCENDING;
     }
 
