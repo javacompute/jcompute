@@ -49,14 +49,16 @@ record IndexSpace1(int n0) implements IndexSpace {
     @Override
     public void forEach(final Visiting visiting, final MultiIntPredicate branchFilter, final MultiIntConsumer intConsumer) {
         visiting.range(n0).forEach(i->{
-            if(branchFilter.test(i)) intConsumer.accept(i);
+            if(branchFilter.test(i)) {
+                intConsumer.accept(i);
+            }
         });
     }
 
     @Override
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
-            .mapToObj(Integer::valueOf)
+            .boxed()
             .gather(Gatherer.of(new Integrators.Integrator1()));
     }
 

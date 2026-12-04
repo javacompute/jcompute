@@ -64,11 +64,21 @@ record IndexSpace5(int n0, int n1, int n2, int n3, int n4) implements IndexSpace
     @Override
     public void forEach(final Visiting visiting, final MultiIntPredicate branchFilter, final MultiIntConsumer intConsumer) {
         visiting.range(n0).forEach(i->{
-            if(branchFilter.test(i)) for(int j=0; j<n1; ++j){
-                if(branchFilter.test(i, j)) for(int k=0; k<n2; ++k){
-                    if(branchFilter.test(i, j, k)) for(int l=0; l<n3; ++l){
-                        if(branchFilter.test(i, j, k, l)) for(int m=0; m<n4; ++m){
-                            if(branchFilter.test(i, j, k, l, m)) intConsumer.accept(i, j, k, l, m);
+            if(branchFilter.test(i)) {
+                for(int j=0; j<n1; ++j){
+                    if(branchFilter.test(i, j)) {
+                        for(int k=0; k<n2; ++k){
+                            if(branchFilter.test(i, j, k)) {
+                                for(int l=0; l<n3; ++l){
+                                    if(branchFilter.test(i, j, k, l)) {
+                                        for(int m=0; m<n4; ++m){
+                                            if(branchFilter.test(i, j, k, l, m)) {
+                                                intConsumer.accept(i, j, k, l, m);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -79,7 +89,7 @@ record IndexSpace5(int n0, int n1, int n2, int n3, int n4) implements IndexSpace
     @Override
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
-            .mapToObj(Integer::valueOf)
+            .boxed()
             .gather(Gatherer.of(switch (visiting.indexOrder()) {
                 case ANY -> new Integrators.Integrator5(n1, n2, n3, n4);
                 case ASCENDING -> new Integrators.IntegratorAsc5(n1, n2, n3, n4);
@@ -111,9 +121,8 @@ record IndexSpace5(int n0, int n1, int n2, int n3, int n4) implements IndexSpace
                     for(int k=0; k<n2; ++k){
                         for(int l=0; l<n3; ++l){
                             for(int m=0; m<n4; ++m){
-                                if(intPredicate.test(i, j, k, l, m)) {
+                                if(intPredicate.test(i, j, k, l, m))
                                     return new int[] {i, j, k, l, m};
-                                }
                             }
                         }
                     }

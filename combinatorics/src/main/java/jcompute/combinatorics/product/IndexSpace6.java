@@ -67,12 +67,24 @@ record IndexSpace6(int n0, int n1, int n2, int n3, int n4, int n5) implements In
     @Override
     public void forEach(final Visiting visiting, final MultiIntPredicate branchFilter, final MultiIntConsumer intConsumer) {
         visiting.range(n0).forEach(i->{
-            if(branchFilter.test(i)) for(int j=0; j<n1; ++j){
-                if(branchFilter.test(i, j)) for(int k=0; k<n2; ++k){
-                    if(branchFilter.test(i, j, k)) for(int l=0; l<n3; ++l){
-                        if(branchFilter.test(i, j, k, l)) for(int m=0; m<n4; ++m){
-                            if(branchFilter.test(i, j, k, l, m)) for(int n=0; n<n5; ++n){
-                                if(branchFilter.test(i, j, k, l, m, n)) intConsumer.accept(i, j, k, l, m, n);
+            if(branchFilter.test(i)) {
+                for(int j=0; j<n1; ++j){
+                    if(branchFilter.test(i, j)) {
+                        for(int k=0; k<n2; ++k){
+                            if(branchFilter.test(i, j, k)) {
+                                for(int l=0; l<n3; ++l){
+                                    if(branchFilter.test(i, j, k, l)) {
+                                        for(int m=0; m<n4; ++m){
+                                            if(branchFilter.test(i, j, k, l, m)) {
+                                                for(int n=0; n<n5; ++n){
+                                                    if(branchFilter.test(i, j, k, l, m, n)) {
+                                                        intConsumer.accept(i, j, k, l, m, n);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -84,7 +96,7 @@ record IndexSpace6(int n0, int n1, int n2, int n3, int n4, int n5) implements In
     @Override
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
-            .mapToObj(Integer::valueOf)
+            .boxed()
             .gather(Gatherer.of(switch (visiting.indexOrder()) {
                 case ANY -> new Integrators.Integrator6(n1, n2, n3, n4, n5);
                 case ASCENDING -> new Integrators.IntegratorAsc6(n1, n2, n3, n4, n5);
@@ -119,9 +131,8 @@ record IndexSpace6(int n0, int n1, int n2, int n3, int n4, int n5) implements In
                         for(int l=0; l<n3; ++l){
                             for(int m=0; m<n4; ++m){
                                 for(int n=0; n<n5; ++n){
-                                    if(intPredicate.test(i, j, k, l, m, n)) {
+                                    if(intPredicate.test(i, j, k, l, m, n))
                                         return new int[] {i, j, k, l, m, n};
-                                    }
                                 }
                             }
                         }

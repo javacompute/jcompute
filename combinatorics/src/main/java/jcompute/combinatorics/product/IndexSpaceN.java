@@ -80,7 +80,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
     @Override
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(dim[0])
-            .mapToObj(Integer::valueOf)
+            .boxed()
             .gather(Gatherer.of(new IntegratorN(visiting.indexOrder(), dim)));
     }
 

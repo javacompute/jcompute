@@ -61,10 +61,18 @@ record IndexSpace4(int n0, int n1, int n2, int n3) implements IndexSpace {
     @Override
     public void forEach(final Visiting visiting, final MultiIntPredicate branchFilter, final MultiIntConsumer intConsumer) {
         visiting.range(n0).forEach(i->{
-            if(branchFilter.test(i)) for(int j=0; j<n1; ++j){
-                if(branchFilter.test(i, j)) for(int k=0; k<n2; ++k){
-                    if(branchFilter.test(i, j, k)) for(int l=0; l<n3; ++l){
-                        if(branchFilter.test(i, j, k, l)) intConsumer.accept(i, j, k, l);
+            if(branchFilter.test(i)) {
+                for(int j=0; j<n1; ++j){
+                    if(branchFilter.test(i, j)) {
+                        for(int k=0; k<n2; ++k){
+                            if(branchFilter.test(i, j, k)) {
+                                for(int l=0; l<n3; ++l){
+                                    if(branchFilter.test(i, j, k, l)) {
+                                        intConsumer.accept(i, j, k, l);
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -74,7 +82,7 @@ record IndexSpace4(int n0, int n1, int n2, int n3) implements IndexSpace {
     @Override
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
-            .mapToObj(Integer::valueOf)
+            .boxed()
             .gather(Gatherer.of(switch (visiting.indexOrder()) {
                 case ANY -> new Integrators.Integrator4(n1, n2, n3);
                 case ASCENDING -> new Integrators.IntegratorAsc4(n1, n2, n3);
@@ -103,9 +111,8 @@ record IndexSpace4(int n0, int n1, int n2, int n3) implements IndexSpace {
                 for(int j=0; j<n1; ++j){
                     for(int k=0; k<n2; ++k){
                         for(int l=0; l<n3; ++l){
-                            if(intPredicate.test(i, j, k, l)) {
+                            if(intPredicate.test(i, j, k, l))
                                 return new int[] {i, j, k, l};
-                            }
                         }
                     }
                 }

@@ -70,13 +70,27 @@ record IndexSpace7(int n0, int n1, int n2, int n3, int n4, int n5, int n6) imple
     @Override
     public void forEach(final Visiting visiting, final MultiIntPredicate branchFilter, final MultiIntConsumer intConsumer) {
         visiting.range(n0).forEach(i->{
-            if(branchFilter.test(i)) for(int j=0; j<n1; ++j){
-                if(branchFilter.test(i, j)) for(int k=0; k<n2; ++k){
-                    if(branchFilter.test(i, j, k)) for(int l=0; l<n3; ++l){
-                        if(branchFilter.test(i, j, k, l)) for(int m=0; m<n4; ++m){
-                            if(branchFilter.test(i, j, k, l, m)) for(int n=0; n<n5; ++n){
-                                if(branchFilter.test(i, j, k, l, m, n)) for(int o=0; o<n6; ++o){
-                                    if(branchFilter.test(i, j, k, l, m, n, o)) intConsumer.accept(i, j, k, l, m, n, o);
+            if(branchFilter.test(i)) {
+                for(int j=0; j<n1; ++j){
+                    if(branchFilter.test(i, j)) {
+                        for(int k=0; k<n2; ++k){
+                            if(branchFilter.test(i, j, k)) {
+                                for(int l=0; l<n3; ++l){
+                                    if(branchFilter.test(i, j, k, l)) {
+                                        for(int m=0; m<n4; ++m){
+                                            if(branchFilter.test(i, j, k, l, m)) {
+                                                for(int n=0; n<n5; ++n){
+                                                    if(branchFilter.test(i, j, k, l, m, n)) {
+                                                        for(int o=0; o<n6; ++o){
+                                                            if(branchFilter.test(i, j, k, l, m, n, o)) {
+                                                                intConsumer.accept(i, j, k, l, m, n, o);
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -89,7 +103,7 @@ record IndexSpace7(int n0, int n1, int n2, int n3, int n4, int n5, int n6) imple
     @Override
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
-            .mapToObj(Integer::valueOf)
+            .boxed()
             .gather(Gatherer.of(switch (visiting.indexOrder()) {
                 case ANY -> new Integrators.Integrator7(n1, n2, n3, n4, n5, n6);
                 case ASCENDING -> new Integrators.IntegratorAsc7(n1, n2, n3, n4, n5, n6);
@@ -127,9 +141,8 @@ record IndexSpace7(int n0, int n1, int n2, int n3, int n4, int n5, int n6) imple
                             for(int m=0; m<n4; ++m){
                                 for(int n=0; n<n5; ++n){
                                     for(int o=0; o<n6; ++o){
-                                        if(intPredicate.test(i, j, k, l, m, n, o)) {
+                                        if(intPredicate.test(i, j, k, l, m, n, o))
                                             return new int[] {i, j, k, l, m, n, o};
-                                        }
                                     }
                                 }
                             }
