@@ -90,10 +90,7 @@ record IndexSpace5(int n0, int n1, int n2, int n3, int n4) implements IndexSpace
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
             .boxed()
-            .gather(Gatherer.of(switch (visiting.indexOrder()) {
-                case ANY -> new Integrators.Integrator5(n1, n2, n3, n4);
-                case ASCENDING -> new Integrators.IntegratorAsc5(n1, n2, n3, n4);
-            }));
+            .gather(Gatherer.of(new Integrators.Integrator5(n1, n2, n3, n4)));
     }
 
     @Override

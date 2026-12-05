@@ -18,19 +18,18 @@
  */
 package jcompute.combinatorics.tuples;
 
+import java.util.List;
 import java.util.concurrent.atomic.LongAdder;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import jcompute.combinatorics.base.Combinations;
-import jcompute.combinatorics.product.IndexSpace.Concurrency;
-import jcompute.combinatorics.product.IndexSpace.IndexOrder;
-import jcompute.combinatorics.product.IndexSpace.Visiting;
-import jcompute.combinatorics.product.IndexSpaceN;
+import jcompute.combinatorics.Combinations;
 import jcompute.core.util.function.MultiIntConsumer;
 import jcompute.core.util.function.MultiIntPredicate;
 
@@ -111,30 +110,51 @@ class CombinationSpaceTest {
         assertEquals(848739766464L, adder.longValue());
     }
 
-    @ParameterizedTest
-    @EnumSource(Scenario.class)
-    void legacy(final Scenario scenario) {
-        var adder = new LongAdder();
-        var space = new IndexSpaceN(64, 64, 64, 64, 64);
-        space.forEach(new Visiting(IndexOrder.ASCENDING,
-                scenario == Scenario.PAR ? Concurrency.PARALLEL : Concurrency.SEQUENTIAL),
-                v->adder.add(hash(v)));
-        assertEquals(1697418420768L, adder.longValue());
+    @Test
+    void streamSequentialOrder() {
+        var space = new CombinationSpace(8, 3);
+        var firstFive = space.stream().limit(5).toList();
+        assertEquals(List.of(
+            new int[] {0, 1, 2},
+            new int[] {0, 1, 3},
+            new int[] {0, 1, 4},
+            new int[] {0, 1, 5},
+            new int[] {0, 2, 3}), firstFive);
+        assertEquals(space.cardinality().longValueExact(), space.stream().count());
     }
 
-    @ParameterizedTest
-    @EnumSource(Scenario.class)
-    void legacy_filtered(final Scenario scenario) {
-        var adder = new LongAdder();
-        var space = new IndexSpaceN(64, 64, 64, 64, 64);
-        space.forEach(new Visiting(IndexOrder.ASCENDING,
-                scenario == Scenario.PAR ?  Concurrency.PARALLEL : Concurrency.SEQUENTIAL),
-                v->switch (v.length) {
-                    case 3 -> (v[2]&1)==1;
-                    default -> true;
-                },
-                v->adder.add(hash(v)));
-        assertEquals(848739766464L, adder.longValue());
+    @Test
+    void streamElementsAreIndependent() {
+        var tuples = new CombinationSpace(8, 3).stream().limit(2).toList();
+        tuples.get(0)[0] = -42; // mutating one element must not affect the others
+        assertArrayEquals(new int[] {0, 1, 3}, tuples.get(1));
+    }
+
+    @Test
+    void streamParallelMatchesSequential() {
+        var space = new CombinationSpace(32, 4);
+        final var seq = new LongAdder();
+        space.stream().forEach(v->seq.add(hash(v)));
+        final var par = new LongAdder();
+        space.streamParallel().forEach(v->par.add(hash(v)));
+        assertEquals(space.cardinality().longValueExact(), space.streamParallel().count());
+        assertEquals(seq.sum(), par.sum());
+    }
+
+    @Test
+    void findAny() {
+        var found = new CombinationSpace(8, 3).findAny(v->v.length==3 && v[1]==5);
+        assertTrue(found.isPresent());
+        final int[] t = found.get();
+        assertEquals(5, t[1]);
+        assertTrue(t[0] < t[1] && t[1] < t[2], "result must be ascending");
+    }
+
+    @Test
+    void findAnyNone() {
+        // maximum possible sum of an 8-choose-3 tuple is 5+6+7=18
+        var found = new CombinationSpace(8, 3).findAny(v->v.length==3 && v[0]+v[1]+v[2]>18);
+        assertTrue(found.isEmpty());
     }
 
     int hash(final int...v) {

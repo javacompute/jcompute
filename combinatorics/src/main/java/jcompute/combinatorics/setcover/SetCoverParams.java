@@ -20,7 +20,7 @@ package jcompute.combinatorics.setcover;
 
 import java.lang.foreign.Arena;
 
-import jcompute.combinatorics.base.Combinations;
+import jcompute.combinatorics.Combinations;
 import jcompute.core.mem.LongArray;
 import jcompute.core.shape.Shape;
 

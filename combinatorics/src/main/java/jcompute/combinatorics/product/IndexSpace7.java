@@ -104,10 +104,7 @@ record IndexSpace7(int n0, int n1, int n2, int n3, int n4, int n5, int n6) imple
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
             .boxed()
-            .gather(Gatherer.of(switch (visiting.indexOrder()) {
-                case ANY -> new Integrators.Integrator7(n1, n2, n3, n4, n5, n6);
-                case ASCENDING -> new Integrators.IntegratorAsc7(n1, n2, n3, n4, n5, n6);
-            }));
+            .gather(Gatherer.of(new Integrators.Integrator7(n1, n2, n3, n4, n5, n6)));
     }
 
     @Override

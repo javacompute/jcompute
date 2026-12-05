@@ -97,10 +97,7 @@ record IndexSpace6(int n0, int n1, int n2, int n3, int n4, int n5) implements In
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
             .boxed()
-            .gather(Gatherer.of(switch (visiting.indexOrder()) {
-                case ANY -> new Integrators.Integrator6(n1, n2, n3, n4, n5);
-                case ASCENDING -> new Integrators.IntegratorAsc6(n1, n2, n3, n4, n5);
-            }));
+            .gather(Gatherer.of(new Integrators.Integrator6(n1, n2, n3, n4, n5)));
     }
 
     @Override

@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  */
-package jcompute.combinatorics.base;
+package jcompute.combinatorics;
 
 import java.math.BigInteger;
 
@@ -30,15 +30,12 @@ public class Combinations {
      * @return {@code n! / (k!(n-k)!)}
      */
     public BigInteger binomial(final int n, final int k) {
-        if ((n == k) || (k == 0)) {
+        if ((n == k) || (k == 0))
             return BigInteger.ONE;
-        }
-        if (n < k) {
+        if (n < k)
             return BigInteger.ZERO;
-        }
-        if (k > (n >> 1)) {
+        if (k > (n >> 1))
             return binomial(n, n - k);
-        }
         BigInteger nominator = BigInteger.ONE;
         BigInteger divisor = BigInteger.ONE;
         for (int i = 1; i <= k; i++) {
@@ -53,12 +50,10 @@ public class Combinations {
      * @return {@code n! / (k!(n-k)!)}
      */
     public long binomialAsLongValueExact(final int n, final int k) {
-        if ((n == k) || (k == 0)) {
+        if ((n == k) || (k == 0))
             return 1;
-        }
-        if (n < k) {
+        if (n < k)
             return 0;
-        }
         return binomial(n, k).longValueExact();
     }
 

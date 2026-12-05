@@ -69,10 +69,7 @@ record IndexSpace2(int n0, int n1) implements IndexSpace {
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(n0)
             .boxed()
-            .gather(Gatherer.of(switch (visiting.indexOrder()) {
-                case ANY -> new Integrators.Integrator2(n1);
-                case ASCENDING -> new Integrators.IntegratorAsc2(n1);
-            }));
+            .gather(Gatherer.of(new Integrators.Integrator2(n1)));
     }
 
     @Override

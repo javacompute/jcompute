@@ -41,16 +41,6 @@ import jcompute.core.util.function.PrefixedMultiIntConsumer;
 /// ```
 public interface IndexSpace {
 
-    @Deprecated
-    enum IndexOrder {
-        /// Unconstraint, meaning all tuples are considered.
-        @Deprecated
-        ANY,
-        /// Only tuples are considered, where index<sub>0</sub> < index<sub>1</sub> < ...
-        @Deprecated
-        ASCENDING;
-    }
-
     enum Concurrency {
         SEQUENTIAL{
             @Override
@@ -67,43 +57,40 @@ public interface IndexSpace {
         abstract IntStream range(int upperExclusive);
     }
 
-    public record Visiting(IndexOrder indexOrder, Concurrency concurrency) {
+    /// Controls the concurrency of tuple visiting. All tuples are visited exactly once each; no ordering guarantee is made. For spaces where every tuple must be strictly ascending, see `jcompute.combinatorics.tuples.CombinationSpace` instead.
+    public record Visiting(Concurrency concurrency) {
+
+        /// A visiting configuration that processes tuples sequentially on the calling thread.
         public static Visiting sequential() {
-            return new Visiting(IndexOrder.ANY, Concurrency.SEQUENTIAL);
+            return new Visiting(Concurrency.SEQUENTIAL);
         }
+
+        /// A visiting configuration that processes tuples in parallel across worker threads.
         public static Visiting parallel() {
-            return new Visiting(IndexOrder.ANY, Concurrency.PARALLEL);
+            return new Visiting(Concurrency.PARALLEL);
         }
+
         public IntStream range(final int upperExclusive) {
             return concurrency.range(upperExclusive);
         }
     }
 
-    /**
-     * Number of distinct tuples of this space.
-     */
+    /// Number of distinct tuples of this space.
     BigInteger cardinality();
-    /**
-     * Number of indices (dimensions) of this space.
-     */
+
+    /// Number of indices (dimensions) of this space.
     int indexCount();
-    /**
-     * Streams the index ranges, that is the size of all the dimensions of this space.
-     */
+
+    /// Streams the index ranges, that is the size of all the dimensions of this space.
     IntStream streamIndexRanges();
 
-    /**
-     * Visits all distinct tuples honoring given {@link IndexOrder}.
-     */
+    /// Visits all distinct tuples honoring the given visiting configuration. The index array passed to the consumer may be reused between invocations and must not be retained.
     void forEach(Visiting visiting, MultiIntConsumer intConsumer);
-    /**
-     * Visits all distinct tuples, that pass given branchFilter also honoring given {@link IndexOrder}.
-     */
+
+    /// Visits all distinct tuples that pass the given branch filter, honoring the given visiting configuration. The filter is tested against partial (prefix) tuples as they are built so branches can be pruned early.
     void forEach(Visiting visiting, MultiIntPredicate branchFilter, MultiIntConsumer intConsumer);
 
-    /**
-     * Streams all distinct tuples, honoring given {@link IndexOrder}.
-     */
+    /// Streams all distinct tuples honoring the given visiting configuration. Each emitted array is a fresh instance that is safe to retain or mutate; short-circuiting terminal operations stop the production of further tuples.
     Stream<int[]> stream(Visiting visiting);
 
     /**
@@ -111,9 +98,7 @@ public interface IndexSpace {
      */
     <T> Stream<T> streamCollectors(final IntFunction<T> collectorFactory, final PrefixedMultiIntConsumer<T> prefixedIntConsumer);
 
-    /**
-     * Visits up to all distinct tuples, optionally returning any that matches given predicate.
-     */
+    /// Finds any tuple of this space whose complete index array satisfies the given predicate, searching in parallel. If multiple tuples match, which one is returned is unspecified; a matching result is defensively copied before being returned.
     Optional<int[]> findAny(MultiIntPredicate intPredicate);
 
     // -- SHORTCUTS

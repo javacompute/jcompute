@@ -35,6 +35,10 @@ import jcompute.core.util.function.MultiIntConsumer;
 import jcompute.core.util.function.MultiIntPredicate;
 import jcompute.core.util.function.PrefixedMultiIntConsumer;
 
+/// An `N`-dimensional Cartesian product of index ranges, used for arbitrary dimension counts (typically above 8). For fixed small dimensions prefer the specialized records produced by `IndexSpace.create(int...)`.
+///
+/// - The `forEach...` methods pass a shared accumulator array that is reused between invocations; consumers must not retain it.
+/// - `stream(...)` emits fresh arrays, safe to retain or mutate.
 public record IndexSpaceN(int ...dim) implements IndexSpace {
 
     @Override public int indexCount() { return dim.length; }
@@ -54,12 +58,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
         visiting.range(dim[0]).forEach(i->{
             var v = new int[dim.length];
             v[0] = i;
-            switch (visiting.indexOrder()) {
-                case ANY ->
-                    new RecursiveVisitor(dim, v, intConsumer).recur(1);
-                case ASCENDING ->
-                    new RecursiveVisitorAsc(dim, v, intConsumer).recur(1);
-            }
+            new RecursiveVisitor(dim, v, intConsumer).recur(1);
         });
     }
 
@@ -68,12 +67,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
         visiting.range(dim[0]).forEach(i->{
             var v = new int[dim.length];
             v[0] = i;
-            switch (visiting.indexOrder()) {
-                case ANY ->
-                    new RecursiveVisitorWithBranchFilter(dim, v, branchFilter, intConsumer).recur(1);
-                case ASCENDING ->
-                    new RecursiveVisitorWithBranchFilterAsc(dim, v, branchFilter, intConsumer).recur(1);
-            }
+            new RecursiveVisitorWithBranchFilter(dim, v, branchFilter, intConsumer).recur(1);
         });
     }
 
@@ -81,7 +75,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
     public Stream<int[]> stream(final Visiting visiting) {
         return visiting.range(dim[0])
             .boxed()
-            .gather(Gatherer.of(new IntegratorN(visiting.indexOrder(), dim)));
+            .gather(Gatherer.of(new IntegratorN(dim)));
     }
 
     @Override
@@ -112,7 +106,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
 
     // -- HELPER
 
-    private record IntegratorN(IndexOrder indexOrder, int ...dim)
+    private record IntegratorN(int ...dim)
     implements Integrator<Void, Integer, int[]> {
         @Override
         public boolean integrate(final Void state, final Integer i, final Downstream<? super int[]> downstream) {
@@ -120,12 +114,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
             final AtomicBoolean stop = new AtomicBoolean();
             var v = new int[dim.length];
             v[0] = i;
-            switch (indexOrder) {
-                case ANY ->
-                    new RecursiveWhile(dim, v, mip::test, stop).recur(1);
-                case ASCENDING ->
-                    new RecursiveWhileAsc(dim, v, mip::test, stop).recur(1);
-            }
+            new RecursiveWhile(dim, v, mip::test, stop).recur(1);
             return !stop.get();
         }
     }
@@ -158,37 +147,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
             }
         }
     }
-
-    private record RecursiveVisitorAsc(int[] dim, int[] v, MultiIntConsumer intConsumer) {
-        void recur(final int dimIndex){
-            if(dimIndex == v.length-4) {
-                final int lRange = dim[dimIndex];
-                for(int l=v[dimIndex-1]+1; l<lRange; ++l){
-                    v[dimIndex] = l;
-                    final int kRange = dim[dimIndex+1];
-                    for(int k=l+1; k<kRange; ++k){
-                        v[dimIndex+1] = k;
-                        final int jRange = dim[dimIndex+2];
-                        for(int j=k+1; j<jRange; ++j){
-                            v[dimIndex+2] = j;
-                            final int iRange = dim[dimIndex+3];
-                            for(int i=j+1; i<iRange; ++i){
-                                v[dimIndex+3] = i;
-                                intConsumer.accept(v);
-                            }
-                        }
-                    }
-                }
-                return;
-            }
-            for(int i=v[dimIndex-1]+1; i<dim[dimIndex]; ++i){
-                v[dimIndex] = i;
-                recur(dimIndex + 1);
-            }
-        }
-    }
-
-    private record RecursiveVisitorWithBranchFilter(
+private record RecursiveVisitorWithBranchFilter(
             int[] dim,
             int[] v,
             MultiIntPredicate branchFilter,
@@ -237,58 +196,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
             return branchFilter.test(Arrays.copyOf(v, len));
         }
     }
-
-    private record RecursiveVisitorWithBranchFilterAsc(
-            int[] dim,
-            int[] v,
-            MultiIntPredicate branchFilter,
-            MultiIntConsumer intConsumer) {
-        void recur(final int dimIndex){
-            if(dimIndex == v.length-4) {
-                final int lRange = dim[dimIndex];
-                for(int l=v[dimIndex-1]+1; l<lRange; ++l){
-                    v[dimIndex] = l;
-                    if(!testBranch(v, dimIndex + 1)) {
-                        continue;
-                    }
-                    final int kRange = dim[dimIndex+1];
-                    for(int k=l+1; k<kRange; ++k){
-                        v[dimIndex+1] = k;
-                        if(!testBranch(v, dimIndex + 2)) {
-                            continue;
-                        }
-                        final int jRange = dim[dimIndex+2];
-                        for(int j=k+1; j<jRange; ++j){
-                            v[dimIndex+2] = j;
-                            if(!testBranch(v, dimIndex + 3)) {
-                                continue;
-                            }
-                            final int iRange = dim[dimIndex+3];
-                            for(int i=j+1; i<iRange; ++i){
-                                v[dimIndex+3] = i;
-                                if(!testBranch(v, dimIndex + 4)) {
-                                    continue;
-                                }
-                                intConsumer.accept(v);
-                            }
-                        }
-                    }
-                }
-                return;
-            }
-            for(int i=v[dimIndex-1]+1; i<dim[dimIndex]; ++i){
-                v[dimIndex] = i;
-                if(testBranch(v, dimIndex + 1)) {
-                    recur(dimIndex + 1);
-                }
-            }
-        }
-        private boolean testBranch(final int[] v, final int len) {
-            return branchFilter.test(Arrays.copyOf(v, len));
-        }
-    }
-
-    private record RecursiveCollector<T>(int[] dim, int[] v, T t, PrefixedMultiIntConsumer<T> prefixedIntConsumer) {
+private record RecursiveCollector<T>(int[] dim, int[] v, T t, PrefixedMultiIntConsumer<T> prefixedIntConsumer) {
         void recur(final int dimIndex){
             if(dimIndex == v.length) {
                 prefixedIntConsumer.accept(t, v);
@@ -332,7 +240,7 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
                             final int iRange = dim[dimIndex+3];
                             for(int i=0; i<iRange; ++i){
                                 v[dimIndex+3] = i;
-                                if(!condition.test(v)) {
+                                if(!condition.test(v.clone())) { // clone so each stream element is an independent, retainable array
                                     stop.set(true);
                                     return;
                                 }
@@ -349,38 +257,4 @@ public record IndexSpaceN(int ...dim) implements IndexSpace {
             }
         }
     }
-
-    private record RecursiveWhileAsc(int[] dim, int[] v, MultiIntPredicate condition, AtomicBoolean stop) {
-        void recur(final int dimIndex){
-            if(dimIndex == v.length-4) {
-                final int lRange = dim[dimIndex];
-                for(int l=v[dimIndex-1]+1; l<lRange; ++l){
-                    v[dimIndex] = l;
-                    final int kRange = dim[dimIndex+1];
-                    for(int k=l+1; k<kRange; ++k){
-                        v[dimIndex+1] = k;
-                        final int jRange = dim[dimIndex+2];
-                        for(int j=k+1; j<jRange; ++j){
-                            v[dimIndex+2] = j;
-                            final int iRange = dim[dimIndex+3];
-                            for(int i=j+1; i<iRange; ++i){
-                                v[dimIndex+3] = i;
-                                if(!condition.test(v)) {
-                                    stop.set(true);
-                                    return;
-                                }
-                            }
-                        }
-                    }
-                }
-                return;
-            }
-            for(int i=v[dimIndex-1]+1; i<dim[dimIndex]; ++i){
-                v[dimIndex] = i;
-                recur(dimIndex + 1);
-                if(stop.get()) return;
-            }
-        }
-    }
-
 }
