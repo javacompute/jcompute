@@ -30,7 +30,7 @@
     </parent>
 
     <artifactId>jcompute-ai</artifactId>
-    <name>JCompute - AI</name>
+    <name>JCompute - Experimental (AI)</name>
     <description>
         JCompute - Artificial Intelligence Library
     </description>

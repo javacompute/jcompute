@@ -30,7 +30,7 @@
     </parent>
 
     <artifactId>jcompute-fx</artifactId>
-    <name>JCompute - JavaFx</name>
+    <name>JCompute - Experimental (JavaFx)</name>
     <description>
         JCompute - JavaFx Library
     </description>
