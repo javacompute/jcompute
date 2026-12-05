@@ -37,14 +37,13 @@
 
     <properties>
         <jar-plugin.automaticModuleName>jcompute.combinatorics</jar-plugin.automaticModuleName>
-        <git-plugin.propertiesDir>jcompute/combinatorics</git-plugin.propertiesDir>
     </properties>
 
     <dependencies>
 
         <dependency>
             <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-base</artifactId>
+            <artifactId>jcompute-core</artifactId>
         </dependency>
 
         <dependency>

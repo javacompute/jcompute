@@ -8,12 +8,18 @@ _JCompute_ modules and sub-modules.
 @startwbs
 
 * Modules
-** Base
+** Core
 ** Combinatorics
 ** OpenCL
 *** applib
 *** bytedeco (Binding)
+*** ffm (Binding)
 *** jocl (Binding)
 
 @endwbs
----- 
+----
+
+[NOTE]
+====
+The `ai` and `fx` modules live in an `experimental` sub-project. They are built with the main reactor but are _not_ part of the public release; their API is subject to change without notice.
+==== 

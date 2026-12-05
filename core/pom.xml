@@ -23,15 +23,15 @@ additional
         <relativePath>../parent</relativePath>
     </parent>
 
-    <artifactId>jcompute-base</artifactId>
-    <name>JCompute - Base</name>
+    <artifactId>jcompute-core</artifactId>
+    <name>JCompute - Core</name>
     <description>
-        JCompute - Core Library
+        JCompute - core library: shapes, primitive arrays backed by
+        {@code MemorySegment}, and general purpose compute utilities.
     </description>
 
     <properties>
-        <jar-plugin.automaticModuleName>jcompute.base</jar-plugin.automaticModuleName>
-        <git-plugin.propertiesDir>jcompute/base</git-plugin.propertiesDir>
+        <jar-plugin.automaticModuleName>jcompute.core</jar-plugin.automaticModuleName>
     </properties>
 
     <dependencies>

@@ -36,14 +36,13 @@
 
     <properties>
         <jar-plugin.automaticModuleName>jcompute.opencl.jocl</jar-plugin.automaticModuleName>
-        <git-plugin.propertiesDir>jcompute/core/jocl</git-plugin.propertiesDir>
     </properties>
 
     <dependencies>
 
         <dependency>
             <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-base</artifactId>
+            <artifactId>jcompute-core</artifactId>
         </dependency>
 
         <dependency>

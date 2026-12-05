@@ -1,0 +1,9 @@
+= Core
+
+[cols="1m,5a"]
+|===
+
+| jcompute-core
+| Common data structures (shapes, primitive arrays backed by `MemorySegment`) and general purpose compute utilities.
+
+|===

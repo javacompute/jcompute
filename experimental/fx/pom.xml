@@ -26,46 +26,48 @@
         <groupId>io.github.javacompute</groupId>
         <artifactId>jcompute-parent</artifactId>
         <version>${revision}</version>
-        <relativePath>../parent</relativePath>
+        <relativePath>../../parent</relativePath>
     </parent>
 
-    <artifactId>jcompute-ai</artifactId>
-    <name>JCompute - AI</name>
+    <artifactId>jcompute-fx</artifactId>
+    <name>JCompute - JavaFx</name>
     <description>
-        JCompute - Artificial Intelligence Library
+        JCompute - JavaFx Library
     </description>
 
     <properties>
-        <jar-plugin.automaticModuleName>jcompute.ai</jar-plugin.automaticModuleName>
-        <git-plugin.propertiesDir>jcompute/ai</git-plugin.propertiesDir>
+        <jar-plugin.automaticModuleName>jcompute.fx</jar-plugin.automaticModuleName>
     </properties>
 
     <dependencies>
 
         <dependency>
             <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-base</artifactId>
+            <artifactId>jcompute-core</artifactId>
         </dependency>
 
         <dependency>
-            <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-opencl-applib</artifactId>
-            <optional>true</optional>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-base</artifactId>
         </dependency>
-        
         <dependency>
-            <groupId>tools.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
         </dependency>
-        
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-swing</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-web</artifactId>
+        </dependency>
+
         <!-- TESTING -->
-
-        <!-- arbitrary choice of binding -->
-        <dependency>
-            <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-opencl-bytedeco</artifactId>
-            <scope>test</scope>
-        </dependency>
 
     </dependencies>
 

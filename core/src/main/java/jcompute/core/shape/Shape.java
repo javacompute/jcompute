@@ -32,7 +32,26 @@ import jcompute.core.util.function.BiLongConsumer;
 import jcompute.core.util.function.TriLongConsumer;
 
 /**
- * Tuple of long, where the elements give the lengths of the corresponding array dimensions.
+ * Describes the shape (dimensions) and size of a multi-dimensional array:
+ * a tuple of {@code long}s where each element gives the length of the
+ * corresponding dimension.
+ *
+ * <p>Shapes support up to three dimensions, addressed as
+ * {@link #sizeX()}, {@link #sizeY()} and {@link #sizeZ()}. The global index (gid)
+ * of an element is computed row-major: for a 2D shape it is {@code i * sizeY + j},
+ * see {@link #gid2d(long, long)}; for a 3D shape {@code (i * sizeY + j) * sizeZ + k},
+ * see {@link #gid3d(long, long, long)}. In other words {@code i} is the slowest
+ * varying and {@code j}/{@code k} the fastest varying dimension.</p>
+ *
+ * <p>All visit methods ({@code forEach*}) iterate in memory-contiguous order,
+ * that is they visit gids ascending from 0 to ({@link #totalSize()} - 1),
+ * with {@code i} as outermost and the last present dimension as innermost loop.</p>
+ *
+ * @param dimensionCount the number of dimensions, in [0..3]
+ * @param totalSize the product of all dimension sizes
+ * @param sizeX length of the first (slowest varying) dimension
+ * @param sizeY length of the second dimension, zero if {@code dimensionCount < 2}
+ * @param sizeZ length of the third dimension, zero if {@code dimensionCount < 3}
  */
 public value record Shape(int dimensionCount, long totalSize, long sizeX, long sizeY, long sizeZ)
 implements Serializable {
@@ -86,6 +105,12 @@ implements Serializable {
         return this;
     }
 
+    /**
+     * Visits all indices of up to two dimensions in memory-contiguous order
+     * (ascending global indices, {@code i} outermost).
+     * @param onIndex callback receiving the 1st and 2nd dimension index;
+     *                receives zero for any dimension that is not present
+     */
     public void forEachAsInt(final BiIntConsumer onIndex) {
     	final int upperI = Math.toIntExact(sizeX);
         switch (dimensionCount) {
@@ -97,8 +122,8 @@ implements Serializable {
         }
         case 2: {
         	final int upperJ = Math.toIntExact(sizeY);
-            for(int j = 0; j<upperJ; ++j) {
-            	for(int i = 0; i<upperI; ++i) {
+            for(int i = 0; i<upperI; ++i) {
+            	for(int j = 0; j<upperJ; ++j) {
                     onIndex.accept(i, j);
                 }
             }
@@ -109,6 +134,12 @@ implements Serializable {
         }
     }
 
+    /**
+     * Visits all indices of up to two dimensions in memory-contiguous order
+     * (ascending global indices, {@code i} outermost).
+     * @param onIndex callback receiving the 1st and 2nd dimension index;
+     *                receives zero for any dimension that is not present
+     */
     public void forEach(final BiLongConsumer onIndex) {
         switch (dimensionCount) {
         case 1: {
@@ -118,8 +149,8 @@ implements Serializable {
             return;
         }
         case 2: {
-            for(long j = 0L; j<sizeY; ++j) {
-            	for(long i = 0L; i<sizeX; ++i) {
+            for(long i = 0L; i<sizeX; ++i) {
+            	for(long j = 0L; j<sizeY; ++j) {
                     onIndex.accept(i, j);
                 }
             }
@@ -137,6 +168,12 @@ implements Serializable {
         return i * sizeY() + j;
     }
 
+    /**
+     * Visits all indices of up to three dimensions in memory-contiguous order
+     * (ascending global indices, {@code i} outermost).
+     * @param onIndex callback receiving the 1st, 2nd and 3rd dimension index;
+     *                receives zero for any dimension that is not present
+     */
     public void forEach(final TriLongConsumer onIndex) {
         switch (dimensionCount) {
         case 1: {
@@ -177,6 +214,11 @@ implements Serializable {
 
     // -- IO
 
+    /**
+     * Writes this shape to given stream: a single byte for the dimension count,
+     * followed by one {@code long} per present dimension size.
+     * @param out destination stream, not closed on completion
+     */
     public void write(final OutputStream out) {
         try {
             out.write(dimensionCount);
@@ -194,6 +236,10 @@ implements Serializable {
         }
     }
 
+    /**
+     * Reads a shape that was written by {@link #write(OutputStream)}.
+     * @param in source stream, not closed on completion
+     */
     public static Shape read(final InputStream in) {
         try {
             final int dimensionCount = in.read();

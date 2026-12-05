@@ -36,7 +36,6 @@
 
 	<properties>
 		<jar-plugin.automaticModuleName>jcompute.opencl.ffm</jar-plugin.automaticModuleName>
-		<git-plugin.propertiesDir>jcompute/core/ffm</git-plugin.propertiesDir>
 	</properties>
 
 	<build>
@@ -52,7 +51,7 @@
 
 		<dependency>
 			<groupId>io.github.javacompute</groupId>
-			<artifactId>jcompute-base</artifactId>
+			<artifactId>jcompute-core</artifactId>
 		</dependency>
 
 		<dependency>

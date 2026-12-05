@@ -36,14 +36,13 @@
 
     <properties>
         <jar-plugin.automaticModuleName>jcompute.opencl.applib</jar-plugin.automaticModuleName>
-        <git-plugin.propertiesDir>jcompute/core/applib</git-plugin.propertiesDir>
     </properties>
 
     <dependencies>
 
         <dependency>
             <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-base</artifactId>
+            <artifactId>jcompute-core</artifactId>
         </dependency>
 
     </dependencies>

@@ -109,13 +109,7 @@ additional
 
 			<dependency>
 				<groupId>io.github.javacompute</groupId>
-				<artifactId>jcompute-ai</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-
-			<dependency>
-				<groupId>io.github.javacompute</groupId>
-				<artifactId>jcompute-base</artifactId>
+				<artifactId>jcompute-core</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
@@ -146,6 +140,26 @@ additional
 			<dependency>
 				<groupId>io.github.javacompute</groupId>
 				<artifactId>jcompute-combinatorics</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<!-- EXPERIMENTAL (not part of the public release) -->
+
+			<dependency>
+				<groupId>io.github.javacompute</groupId>
+				<artifactId>jcompute-experimental</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>io.github.javacompute</groupId>
+				<artifactId>jcompute-ai</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>io.github.javacompute</groupId>
+				<artifactId>jcompute-fx</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
@@ -250,11 +264,11 @@ additional
 
 	<modules>
 		<module>parent</module>
-		<module>base</module>
+		<module>core</module>
 		<module>opencl</module>
 		<module>combinatorics</module>
-		<module>ai</module>
-		<module>fx</module>
+		<!-- experimental modules, not part of the public release -->
+		<module>experimental</module>
 	</modules>
 
 	<!-- META DATA -->

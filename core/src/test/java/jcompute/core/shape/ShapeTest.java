@@ -21,9 +21,13 @@ package jcompute.core.shape;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -61,6 +65,33 @@ class ShapeTest {
         }
 
         assertEquals(shape, shape2);
+    }
+
+    // -- ITERATION ORDER
+
+    /// all forEach variants must visit global indices ascending (memory-contiguous order)
+    @Test
+    void forEachBiVisitsAscendingGlobalIndices() {
+        var shape = Shape.of(3, 5);
+        final List<Long> visitedGids = new ArrayList<>();
+        shape.forEach((i, j) -> visitedGids.add(shape.gid2d(i, j)));
+        assertEquals(LongStream.range(0L, 15).boxed().toList(), visitedGids);
+    }
+
+    @Test
+    void forEachBiIntVisitsAscendingGlobalIndices() {
+        var shape = Shape.of(3, 5);
+        final List<Long> visitedGids = new ArrayList<>();
+        shape.forEachAsInt((i, j) -> visitedGids.add(shape.gid2d(i, j)));
+        assertEquals(LongStream.range(0L, 15).boxed().toList(), visitedGids);
+    }
+
+    @Test
+    void forEachTriVisitsAscendingGlobalIndices() {
+        var shape = Shape.of(2, 3, 4);
+        final List<Long> visitedGids = new ArrayList<>();
+        shape.forEach((i, j, k) -> visitedGids.add(shape.gid3d(i, j, k)));
+        assertEquals(LongStream.range(0L, 24).boxed().toList(), visitedGids);
     }
 
 }
