@@ -36,6 +36,11 @@ import jcompute.opencl.ClDevice;
 
 class SetCoverTest {
 
+    /// verbose test output: on by default (e.g. Eclipse JUnit runs), silent under maven surefire,
+    /// force with -Djcompute.test.debug=true
+    private static final boolean VERBOSE =
+        Boolean.getBoolean("jcompute.test.debug") || !Boolean.getBoolean("isRunningWithSurefire");
+
     private ByteArray outputMem;
     private SetCoverParams setCoverParams;
 
@@ -73,9 +78,10 @@ class SetCoverTest {
                 var setCover = new SetCoverKernels.OpenCL64Bit(clDevice, setCoverParams, outputMem);
 
                 //for (int i = 0; i < 100; i++) {
-                    Timing.run("gpu", ()->{
-                        setCover.run();
-                    });
+                    var gpuWatch = Timing.now();
+                    setCover.run();
+                    gpuWatch.stop();
+                    if (VERBOSE) System.out.printf("gpu took %s%n", gpuWatch);
                 //}
 
                 validate();
@@ -102,8 +108,10 @@ class SetCoverTest {
         this.outputMem = ByteArray.of(arena, setCoverParams.shape());
         stopWatch.stop();
 
-        System.out.printf("setup %s%n", setCoverParams);
-        System.out.printf("setup took %s%n", stopWatch);
+        if (VERBOSE) {
+            System.out.printf("setup %s%n", setCoverParams);
+            System.out.printf("setup took %s%n", stopWatch);
+        }
     }
 
     private void validate() {

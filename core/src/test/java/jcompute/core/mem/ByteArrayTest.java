@@ -37,6 +37,11 @@ import jcompute.core.shape.Shape;
 
 class ByteArrayTest {
 
+    /// verbose test output: on by default (e.g. Eclipse JUnit runs), silent under maven surefire,
+    /// force with -Djcompute.test.debug=true
+    private static final boolean VERBOSE =
+        Boolean.getBoolean("jcompute.test.debug") || !Boolean.getBoolean("isRunningWithSurefire");
+
     static Stream<Arguments> compressors() {
         return Stream.of(
                 Arguments.of(Named.of("PassThrough", Compressor.passThrough())),
@@ -60,7 +65,8 @@ class ByteArrayTest {
 
                 tempFile.write(os->
                     mem.write(compressor.out(os)));
-                System.err.printf("file size: %dk%n", tempFile.get().length()/1024);
+                if (VERBOSE)
+                    System.err.printf("file size: %dk%n", tempFile.get().length()/1024);
 
                 ByteArray mem2 = tempFile.read(is->
                     ByteArray.read(arena, compressor.in(is)));

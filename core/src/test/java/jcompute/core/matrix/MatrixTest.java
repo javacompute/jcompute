@@ -36,6 +36,11 @@ import jcompute.core.util.timing.Timing;
 // and others, rename
 class MatrixTest {
 
+    /// verbose test output: on by default (e.g. Eclipse JUnit runs), silent under maven surefire,
+    /// force with -Djcompute.test.debug=true
+    private static final boolean VERBOSE =
+        Boolean.getBoolean("jcompute.test.debug") || !Boolean.getBoolean("isRunningWithSurefire");
+
     @Test
     void transpose() {
         try(var arena = Arena.ofConfined()) {
@@ -113,7 +118,8 @@ class MatrixTest {
             var t = Timing.now();
             var c = MatrixMultiply.multiplyTransposed(arena, a, b);
             t.stop();
-            System.out.println("MatrixTest 1024x1024 took " + t);
+            if (VERBOSE)
+                System.out.println("MatrixTest 1024x1024 took " + t);
             assertEquals(Shape.of(1024, 1024), c.shape());
 
             var result = c.toArray2D();

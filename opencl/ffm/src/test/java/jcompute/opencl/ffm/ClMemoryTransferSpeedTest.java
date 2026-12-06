@@ -33,6 +33,11 @@ import jcompute.opencl.ClDevice;
 
 class ClMemoryTransferSpeedTest {
 
+    /* verbose test output: on by default (e.g. Eclipse JUnit runs), silent under maven surefire,
+     force with -Djcompute.test.debug=true */
+    private static final boolean VERBOSE =
+        Boolean.getBoolean("jcompute.test.debug") || !Boolean.getBoolean("isRunningWithSurefire");
+
     private int n;
 
     final String INC_SRC = """
@@ -52,7 +57,7 @@ class ClMemoryTransferSpeedTest {
 
         this.n = n;
 
-        System.out.printf("--- TEST n=%.1fM%n", 0.000001*n);
+        if (VERBOSE) System.out.printf("--- TEST n=%.1fM%n", 0.000001*n);
 
         try (Arena arena = Arena.ofConfined()) {
             var mem = LongArray.of(arena, Shape.of(n));
@@ -66,27 +71,27 @@ class ClMemoryTransferSpeedTest {
                 /* Create OpenCL Context */
                 try(var cl = clDevice.createContext()) {
 
-                    System.err.printf("running inc on %s ...%n", cl);
+                    if (VERBOSE) System.err.printf("running inc on %s ...%n", cl);
 
                     // Create Command Queue
                     var queue = cl.createQueue();
-                    System.err.printf("  + queue created%n");
+                    if (VERBOSE) System.err.printf("  + queue created%n");
 
                     // Create Kernel program from the read in source
                     var program = cl.createProgram(INC_SRC);
-                    System.err.printf("  + program created%n");
+                    if (VERBOSE) System.err.printf("  + program created%n");
 
                     // Create OpenCL Kernel
                     var kernel = program.createKernel("inc");
-                    System.err.printf("  + kernel created%n");
+                    if (VERBOSE) System.err.printf("  + kernel created%n");
 
                     // Create memory buffer
                     var memObj = cl.createMemoryReadWrite(mem);
-                    System.err.printf("  + mem buf created%n");
+                    if (VERBOSE) System.err.printf("  + mem buf created%n");
 
                     // Set OpenCL kernel argument
                     kernel.setArgs(memObj);
-                    System.err.printf("  + kernel args set%n");
+                    if (VERBOSE) System.err.printf("  + kernel args set%n");
 
                     measure("  enqueue-write", ()->{
                         queue.enqueueWriteBuffer(memObj);
@@ -123,9 +128,9 @@ class ClMemoryTransferSpeedTest {
         double bandwidth = 0.000008*n/watch.getMillis(); // [GB/s]
 
         if(Double.isInfinite(bandwidth)) {
-            System.out.println(String.format("%s took %s", named, watch));
+            if (VERBOSE) System.out.println(String.format("%s took %s", named, watch));
         } else {
-            System.out.println(String.format("%s took %s (%.2fGB/s)", named, watch, bandwidth));
+            if (VERBOSE) System.out.println(String.format("%s took %s (%.2fGB/s)", named, watch, bandwidth));
         }
 
     }

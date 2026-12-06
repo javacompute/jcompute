@@ -32,6 +32,11 @@ import jcompute.opencl.ClDevice;
 
 class ClKernelTest {
 
+    /* verbose test output: on by default (e.g. Eclipse JUnit runs), silent under maven surefire,
+     force with -Djcompute.test.debug=true */
+    private static final boolean VERBOSE =
+        Boolean.getBoolean("jcompute.test.debug") || !Boolean.getBoolean("isRunningWithSurefire");
+
     static final int MEM_SIZE = 128;
     final String VEC_ADD_SRC = """
             __kernel void vecAdd(__global double* a) {
@@ -45,17 +50,17 @@ class ClKernelTest {
 
         var errors = new ArrayList<Throwable>();
 
-        System.err.println("--- vecAdd ---");
+        if (VERBOSE) System.err.println("--- vecAdd ---");
         try {
             ClDevice.streamAll()
                 .filter(dev->dev.getType().isGPU())
                 .forEach(this::vecAdd);
         } catch (Throwable e) {
-            System.err.println(" - ERR");
+            if (VERBOSE) System.err.println(" - ERR");
             errors.add(e);
-            e.printStackTrace();
+            if (VERBOSE) e.printStackTrace();
         } finally {
-            System.err.println("------");
+            if (VERBOSE) System.err.println("------");
         }
 
         assertTrue(errors.isEmpty());
@@ -63,7 +68,7 @@ class ClKernelTest {
 
     void vecAdd(final ClDevice device) {
 
-        System.err.printf("vecAdd(%s)", device);
+        if (VERBOSE) System.err.printf("vecAdd(%s)", device);
 
         try(var arena = Arena.ofConfined()) {
 
@@ -101,7 +106,7 @@ class ClKernelTest {
 
             validate(mem);
 
-            System.err.println(" - OK");
+            if (VERBOSE) System.err.println(" - OK");
         }
 
     }

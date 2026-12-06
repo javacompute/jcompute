@@ -114,12 +114,15 @@ class CombinationSpaceTest {
     void streamSequentialOrder() {
         var space = new CombinationSpace(8, 3);
         var firstFive = space.stream().limit(5).toList();
-        assertEquals(List.of(
+        var expected = List.of(
             new int[] {0, 1, 2},
             new int[] {0, 1, 3},
             new int[] {0, 1, 4},
             new int[] {0, 1, 5},
-            new int[] {0, 2, 3}), firstFive);
+            new int[] {0, 1, 6});
+        assertEquals(expected.size(), firstFive.size());
+        for (int i = 0; i < expected.size(); ++i)
+            assertArrayEquals(expected.get(i), firstFive.get(i), "tuple #" + i);
         assertEquals(space.cardinality().longValueExact(), space.stream().count());
     }
 

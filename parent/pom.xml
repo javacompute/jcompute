@@ -41,6 +41,10 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- testing -->
         <surefire-plugin.argLine>-Xmx384m --enable-preview --add-modules jdk.incubator.vector</surefire-plugin.argLine>
+        <!-- chatty test debugging output (timing info, buffer sizes, etc.) is shown in
+             non-surefire runs (e.g. Eclipse) by default; this property forces it on also
+             under surefire: -Djcompute.test.debug=true -->
+        <jcompute.test.debug>false</jcompute.test.debug>
     </properties>
 
     <build>
@@ -104,6 +108,7 @@
                                  @DisabledIfSystemProperty(named = "isRunningWithSurefire", matches = "true")
                                  -->
                         <isRunningWithSurefire>true</isRunningWithSurefire>
+                        <jcompute.test.debug>${jcompute.test.debug}</jcompute.test.debug>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

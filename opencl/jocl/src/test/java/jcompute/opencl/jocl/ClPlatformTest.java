@@ -30,28 +30,33 @@ import jcompute.opencl.ClPlatform;
 
 class ClPlatformTest {
 
+    /* verbose test output: on by default (e.g. Eclipse JUnit runs), silent under maven surefire,
+     force with -Djcompute.test.debug=true */
+    private static final boolean VERBOSE =
+        Boolean.getBoolean("jcompute.test.debug") || !Boolean.getBoolean("isRunningWithSurefire");
+
     @Test
     void platform() {
         var clPlatforms = ClPlatform.listPlatforms();
         //assertTrue(clPlatforms.size()>0);
-        System.err.printf("NumberOfPlatforms: %d%n", clPlatforms.size());
+        if (VERBOSE) System.err.printf("NumberOfPlatforms: %d%n", clPlatforms.size());
     }
 
     @Test
     void device() {
         var clPlatforms = ClPlatform.listPlatforms();
         clPlatforms.forEach(platform->{
-            System.err.printf("Platform: %s%n", platform.getPlatformVersion());
+            if (VERBOSE) System.err.printf("Platform: %s%n", platform.getPlatformVersion());
 
             //assertTrue(platform.getDevices().size()>0);
 
             platform.getDevices().forEach(device->{
-                System.err.printf("\t Device[%d]: %s%n", device.getIndex(), device.getName());
-                System.err.printf("\t\t Type: %s%n", device.getType().name());
-                System.err.printf("\t\t CUs: %d%n", device.getMaxComputeUnits());
-                System.err.printf("\t\t Max Clock: %d%n", device.getMaxClockFrequency());
-                System.err.printf("\t\t Max Work Group Size: %d%n", device.getMaxWorkGroupSize());
-                System.err.printf("\t\t Max Work Item Sizes: %s%n", LongStream.of(device.getMaxWorkItemSizes())
+                if (VERBOSE) System.err.printf("\t Device[%d]: %s%n", device.getIndex(), device.getName());
+                if (VERBOSE) System.err.printf("\t\t Type: %s%n", device.getType().name());
+                if (VERBOSE) System.err.printf("\t\t CUs: %d%n", device.getMaxComputeUnits());
+                if (VERBOSE) System.err.printf("\t\t Max Clock: %d%n", device.getMaxClockFrequency());
+                if (VERBOSE) System.err.printf("\t\t Max Work Group Size: %d%n", device.getMaxWorkGroupSize());
+                if (VERBOSE) System.err.printf("\t\t Max Work Item Sizes: %s%n", LongStream.of(device.getMaxWorkItemSizes())
                         .mapToObj(x->""+x).collect(Collectors.joining(", ")));
             });
         });
