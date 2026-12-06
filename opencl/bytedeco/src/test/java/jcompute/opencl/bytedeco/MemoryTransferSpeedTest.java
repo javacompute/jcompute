@@ -36,13 +36,26 @@ import jcompute.opencl.bytedeco.util.PointerUtils;
 
 class MemoryTransferSpeedTest {
 
+    /// verbose test output: on by default (e.g. Eclipse JUnit runs), silent under maven surefire,
+    /// force with -Djcompute.test.debug=true
+    private static final boolean VERBOSE =
+        Boolean.getBoolean("jcompute.test.debug") || !Boolean.getBoolean("isRunningWithSurefire");
+
     final static int N = 6724520;
+
+    /// like Timing.run(String, Runnable), but honors VERBOSE
+    private static void run(final String named, final Runnable runnable) {
+        final var watch = Timing.now();
+        runnable.run();
+        watch.stop();
+        if (VERBOSE) System.out.printf("%s took %s%n", named, watch);
+    }
 
     @Test
     void randomAccess() throws IOException {
         try (Arena arena = Arena.ofConfined()) {
             var mem = LongArray.of(arena, Shape.of(N));
-            Timing.run("randomAccess", ()->{
+            run("randomAccess", ()->{
                 mem.fill(gid->gid);
                 mem.shape().forEach(gid->{
                     assertEquals(gid, mem.get(gid));
@@ -54,7 +67,7 @@ class MemoryTransferSpeedTest {
     @Test
     void javaArray() throws IOException {
         var mem = new long[N];
-        Timing.run("array", ()->{
+        run("array", ()->{
             IntStream.range(0, N)
                 .forEach(gid->mem[gid]=gid);
             IntStream.range(0, N)
@@ -65,7 +78,7 @@ class MemoryTransferSpeedTest {
     @Test
     void pointer() throws IOException {
         try(var mem = new LongPointer(N)) {
-            Timing.run("pointer", ()->{
+            run("pointer", ()->{
                 IntStream.range(0, N)
                     .forEach(gid->mem.put(gid, gid));
                 IntStream.range(0, N)
@@ -86,10 +99,10 @@ class MemoryTransferSpeedTest {
 
             //try(var cl = ClDevice.getDefault().createContext()) {
 
-                Timing.run("tx-in", ()->{
+                run("tx-in", ()->{
                     pointer = PointerUtils.pointer(in);
                 });
-                Timing.run("tx-out", ()->{
+                run("tx-out", ()->{
                     PointerUtils.copy(pointer, out);
                 });
 
@@ -111,7 +124,7 @@ class MemoryTransferSpeedTest {
             //try(var cl = ClDevice.getDefault().createContext()) {
 
                 pointer = PointerUtils.pointer(mem);
-                Timing.run("fill", ()->{
+                run("fill", ()->{
                     mem.shape().forEach(gid->pointer.put(gid, gid));
                 });
 
@@ -128,7 +141,7 @@ class MemoryTransferSpeedTest {
         try (Arena arena = Arena.ofConfined()) {
             var layout = MemoryLayout.sequenceLayout(N, ValueLayout.JAVA_LONG);
             var mem = arena.allocate(layout);
-            Timing.run("arena", ()->{
+            run("arena", ()->{
                 IntStream.range(0, N)
                     .forEach(gid->mem.setAtIndex(ValueLayout.JAVA_LONG, gid, gid));
                 IntStream.range(0, N)
