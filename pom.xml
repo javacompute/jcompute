@@ -139,7 +139,7 @@ additional
 
 			<dependency>
 				<groupId>io.github.javacompute</groupId>
-				<artifactId>jcompute-combinatorics</artifactId>
+				<artifactId>jcompute-opencl-kernels</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
@@ -272,7 +272,6 @@ additional
 		<module>parent</module>
 		<module>core</module>
 		<module>opencl</module>
-		<module>combinatorics</module>
 		<module>linalg</module>
 		<!-- experimental modules, not part of the public release -->
 		<module>incubator</module>

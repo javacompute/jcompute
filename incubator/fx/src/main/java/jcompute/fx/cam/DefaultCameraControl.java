@@ -26,10 +26,10 @@ import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.transform.Translate;
-import jcompute.core.util.coors.Cartesian2;
-import jcompute.core.util.coors.Cartesian3;
-import jcompute.core.util.coors.Polar3;
 import jcompute.fx.mouse.DragAndScrollHandler;
+import jcompute.geometry.Cartesian2;
+import jcompute.geometry.Cartesian3;
+import jcompute.geometry.Polar3;
 
 public record DefaultCameraControl(
         ControlableCamera controlableCamera,

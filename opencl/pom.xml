@@ -42,6 +42,7 @@
         <module>ffm</module>
         <module>bytedeco</module>
         <module>jocl</module>
+        <module>kernels</module>
     </modules>
 
 </project>

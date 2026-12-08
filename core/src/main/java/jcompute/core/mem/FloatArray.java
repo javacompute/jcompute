@@ -28,8 +28,8 @@ import static java.lang.foreign.ValueLayout.JAVA_FLOAT;
 
 import org.jspecify.annotations.Nullable;
 
-import jcompute.core.shape.Shape;
-import jcompute.core.util.function.FloatUnaryOperator;
+import jcompute.core.Shape;
+import jcompute.util.function.FloatUnaryOperator;
 import jdk.incubator.vector.FloatVector;
 import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorShape;

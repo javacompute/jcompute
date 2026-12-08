@@ -27,7 +27,7 @@ import java.nio.ShortBuffer;
 
 import org.jspecify.annotations.Nullable;
 
-import jcompute.core.shape.Shape;
+import jcompute.core.Shape;
 
 public record ShortArray(
         Shape shape,

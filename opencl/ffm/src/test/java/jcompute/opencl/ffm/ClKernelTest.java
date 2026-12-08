@@ -26,8 +26,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import jcompute.core.Shape;
 import jcompute.core.mem.DoubleArray;
-import jcompute.core.shape.Shape;
 import jcompute.opencl.ClDevice;
 
 class ClKernelTest {

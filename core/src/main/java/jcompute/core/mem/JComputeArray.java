@@ -22,7 +22,7 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.util.Objects;
 
-import jcompute.core.shape.Shape;
+import jcompute.core.Shape;
 import jdk.incubator.vector.VectorShape;
 
 public interface JComputeArray {

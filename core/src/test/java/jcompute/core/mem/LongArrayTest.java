@@ -31,9 +31,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import jcompute.core.TempFileProvider;
-import jcompute.core.io.Compressor;
-import jcompute.core.shape.Shape;
+import jcompute.core.Shape;
+import jcompute.util.io.Compressor;
+import jcompute.util.io.TempFileProvider;
 
 class LongArrayTest {
 

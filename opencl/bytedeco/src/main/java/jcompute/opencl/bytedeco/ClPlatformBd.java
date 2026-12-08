@@ -32,7 +32,7 @@ import static org.bytedeco.opencl.global.OpenCL.CL_DEVICE_TYPE_ALL;
 import static org.bytedeco.opencl.global.OpenCL.clGetDeviceIDs;
 import static org.bytedeco.opencl.global.OpenCL.clGetPlatformInfo;
 
-import jcompute.core.internal.DeferredLazyConstant;
+import jcompute.internal.DeferredLazyConstant;
 import jcompute.opencl.ClDevice;
 import jcompute.opencl.ClPlatform;
 

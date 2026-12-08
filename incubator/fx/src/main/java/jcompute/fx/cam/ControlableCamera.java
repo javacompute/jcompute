@@ -23,7 +23,7 @@ import javafx.scene.PerspectiveCamera;
 import javafx.scene.Scene;
 import javafx.scene.transform.Rotate;
 import javafx.scene.transform.Translate;
-import jcompute.core.util.coors.Cartesian3;
+import jcompute.geometry.Cartesian3;
 
 public record ControlableCamera(
         Scene scene,

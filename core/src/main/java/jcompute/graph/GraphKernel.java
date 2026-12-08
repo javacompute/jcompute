@@ -1,0 +1,279 @@
+/*
+ *  Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *        http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ */
+package jcompute.graph;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.TreeSet;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+
+import org.jspecify.annotations.Nullable;
+
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
+/**
+ * Graph kernel: nodes are referenced by zero-based indexes into an external node list;
+ * the kernel reflects the edges by its adjacency list. No multi-edge support.
+ */
+public final class GraphKernel {
+
+    public enum GraphCharacteristic {
+
+        UNDIRECTED;
+
+        public static EnumSet<GraphCharacteristic> directed() {
+            return EnumSet.noneOf(GraphCharacteristic.class);
+        }
+
+        public static EnumSet<GraphCharacteristic> undirected() {
+            return EnumSet.of(GraphCharacteristic.UNDIRECTED);
+        }
+
+    }
+
+    // package-private: accessed by Graph and GraphBuilder
+    final EnumSet<GraphCharacteristic> characteristics;
+
+    @Getter @Accessors(fluent = true)
+    private final int nodeCount;
+
+    private final List<IntList> adjacencyList;
+
+    public GraphKernel(
+            final int nodeCount,
+            final EnumSet<GraphCharacteristic> characteristics) {
+        this.characteristics = EnumSet.noneOf(GraphCharacteristic.class);
+        this.characteristics.addAll(characteristics);
+        this.nodeCount = nodeCount;
+        this.adjacencyList = new ArrayList<>(nodeCount);
+        for (int i = 0; i < nodeCount; i++) {
+            adjacencyList.add(new IntList());
+        }
+    }
+
+    /**
+     * Builds a directed kernel from a node list, using the given adjacency predicate.
+     * The predicate is tested in both directions for each pair of nodes.
+     */
+    public static <T> GraphKernel forAdjacency(final List<T> nodes, final BiPredicate<T, T> adjacency) {
+        final int n = nodes.size();
+        final var kernel = new GraphKernel(n, GraphCharacteristic.directed());
+        for (int i = 0; i < n; i++) {
+            final var a = nodes.get(i);
+            for (int j = i; j < n; j++) {
+                final var b = nodes.get(j);
+                if (adjacency.test(a, b)) {
+                    kernel.addEdge(i, j);
+                }
+                if (adjacency.test(b, a)) {
+                    kernel.addEdge(j, i);
+                }
+            }
+        }
+        return kernel;
+    }
+
+    public boolean isUndirected() {
+        return characteristics.contains(GraphCharacteristic.UNDIRECTED);
+    }
+
+    public int edgeCount() {
+        return adjacencyList.stream()
+                .mapToInt(IntList::size)
+                .sum();
+    }
+
+    public int neighborCount(final int nodeIndex) {
+        return isWithinBounds(nodeIndex)
+                ? adjacencyList.get(nodeIndex).size()
+                : 0;
+    }
+
+    public void addEdge(final int u, final int v) {
+        assertBounds(u);
+        assertBounds(v);
+        adjacencyList.get(u).addUnique(v);
+        if (isUndirected()) {
+            adjacencyList.get(v).addUnique(u);
+        }
+    }
+
+    public IntStream streamNeighbors(final int nodeIndex) {
+        assertBounds(nodeIndex);
+        return adjacencyList.get(nodeIndex).stream();
+    }
+
+    public GraphKernel copy() {
+        var copy = new GraphKernel(nodeCount, characteristics);
+        for (int u = 0; u < nodeCount; u++) {
+            var neighbors = adjacencyList.get(u);
+            for (int i = 0; i < neighbors.size(); i++) {
+                copy.addEdge(u, neighbors.get(i));
+            }
+        }
+        return copy;
+    }
+
+    public GraphKernel toUndirected() {
+        var undirectedCharacteristics = EnumSet.noneOf(GraphCharacteristic.class);
+        undirectedCharacteristics.addAll(characteristics);
+        undirectedCharacteristics.add(GraphCharacteristic.UNDIRECTED);
+        var copy = new GraphKernel(nodeCount, undirectedCharacteristics);
+        for (int u = 0; u < nodeCount; u++) {
+            var neighbors = adjacencyList.get(u);
+            for (int i = 0; i < neighbors.size(); i++) {
+                copy.addEdge(u, neighbors.get(i));
+            }
+        }
+        return copy;
+    }
+
+    /**
+     * Returns a sub-graph comprised only of nodes as picked per (zero-based) indexes {@code int[]}.
+     * @apiNote assumes nodeIndexes are unique and valid
+     */
+    public GraphKernel subGraph(final @Nullable int[] nodeIndexes) {
+        var pickedSubset = new IntList(nodeIndexes);
+        final int subsize = pickedSubset.size();
+        var sub = new GraphKernel(subsize, characteristics);
+        for (int i = 0; i < subsize; i++) {
+            final int nodeIndex = nodeIndexes[i];
+            var neighbors = adjacencyList.get(nodeIndex);
+            for (int j = 0; j < neighbors.size(); j++) {
+                final int toIndex = pickedSubset.indexOf(neighbors.get(j));
+                if (toIndex >= 0) {
+                    sub.addEdge(i, toIndex);
+                }
+            }
+        }
+        return sub;
+    }
+
+    /**
+     * Returns a list of {@code int[]},
+     * where each list entry contains the zero-based indexes of the nodes of a weakly connected component.
+     */
+    public List<int[]> findWeaklyConnectedNodes() {
+        var undirectedGraph = this.isUndirected()
+                ? this
+                : this.toUndirected();
+        return new WeaklyConnectedNodesFinder().find(undirectedGraph).stream()
+                .filter(IntList::isNotEmpty)
+                .map(IntList::toArray)
+                .toList();
+    }
+
+    /**
+     * Returns the shortest path edge count from the start node to the end node,
+     * or {@code -1} when not reachable within {@code maxDepth} hops.
+     */
+    public int shortestPathEdgeCount(final int startIndex, final int endIndex, final int maxDepth) {
+        return shortestPathEdgeCount(startIndex, ind -> ind == endIndex, maxDepth);
+    }
+
+    /**
+     * Returns the shortest path edge count from the start node until the end-node predicate is satisfied,
+     * or {@code -1} when not reachable within {@code maxDepth} hops.
+     */
+    public int shortestPathEdgeCount(final int startIndex, final Predicate<Integer> endNodeReachedPredicate, final int maxDepth) {
+        if (endNodeReachedPredicate.test(startIndex)) {
+            return 0;
+        }
+
+        var seen = new HashSet<Integer>();
+        var frontier = new TreeSet<Integer>();
+        frontier.add(startIndex);
+        seen.add(startIndex);
+
+        for (int depth = 0; depth < maxDepth && !frontier.isEmpty(); depth++) {
+            var next = new TreeSet<Integer>();
+            for (final int nodeIndex : frontier) {
+                var neighbors = adjacencyList.get(nodeIndex);
+                for (int i = 0; i < neighbors.size(); i++) {
+                    final int neighborIndex = neighbors.get(i);
+                    if (!seen.contains(neighborIndex)) {
+                        next.add(neighborIndex);
+                    }
+                }
+            }
+            if (next.isEmpty()) {
+                break;
+            }
+            if (next.stream().anyMatch(endNodeReachedPredicate)) {
+                return depth + 1;
+            }
+            seen.addAll(next);
+            frontier = next;
+        }
+        return -1;
+    }
+
+    // -- HELPER
+
+    private void assertBounds(final int nodeIndex) {
+        if (!isWithinBounds(nodeIndex)) {
+            throw new IndexOutOfBoundsException(nodeIndex);
+        }
+    }
+
+    private boolean isWithinBounds(final int nodeIndex) {
+        return nodeIndex >= 0
+                && nodeIndex < nodeCount;
+    }
+
+    private static final class WeaklyConnectedNodesFinder {
+
+        List<IntList> find(final GraphKernel undirectedGraph) {
+            var connectedComponents = new ArrayList<IntList>();
+            final var isVisited = new boolean[undirectedGraph.nodeCount()];
+            for (int i = 0; i < undirectedGraph.nodeCount(); i++) {
+                if (!isVisited[i]) {
+                    var component = new IntList();
+                    findConnectedComponent(i, isVisited, component, undirectedGraph);
+                    connectedComponents.add(component);
+                }
+            }
+            return connectedComponents;
+        }
+
+        // finds a connected component starting from source using DFS
+        private void findConnectedComponent(
+                final int src,
+                final boolean[] isVisited,
+                final IntList component,
+                final GraphKernel undirectedGraph) {
+            isVisited[src] = true;
+            component.add(src);
+            var neighbors = undirectedGraph.adjacencyList.get(src);
+            for (int i = 0; i < neighbors.size(); i++) {
+                final int v = neighbors.get(i);
+                if (!isVisited[v]) {
+                    findConnectedComponent(v, isVisited, component, undirectedGraph);
+                }
+            }
+        }
+
+    }
+
+}

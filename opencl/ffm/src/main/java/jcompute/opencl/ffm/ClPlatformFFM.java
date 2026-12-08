@@ -24,7 +24,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-import jcompute.core.internal.DeferredLazyConstant;
+import jcompute.internal.DeferredLazyConstant;
 import jcompute.opencl.ClDevice;
 import jcompute.opencl.ClPlatform;
 import jcompute.opencl.ffm._CL.AddressConstant;

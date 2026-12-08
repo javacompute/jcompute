@@ -27,11 +27,11 @@ import org.bytedeco.javacpp.ShortPointer;
 
 import lombok.experimental.UtilityClass;
 
-import jcompute.core.io.LongMarshaller;
 import jcompute.core.mem.ByteArray;
 import jcompute.core.mem.DoubleArray;
 import jcompute.core.mem.LongArray;
 import jcompute.core.mem.ShortArray;
+import jcompute.util.io.LongMarshaller;
 
 @UtilityClass
 public class PointerUtils {

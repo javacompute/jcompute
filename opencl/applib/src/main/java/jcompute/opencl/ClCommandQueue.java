@@ -24,7 +24,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-import jcompute.core.shape.Shape;
+import jcompute.core.Shape;
 
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ClCommandQueue implements ClResource {

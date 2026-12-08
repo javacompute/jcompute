@@ -23,8 +23,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import jcompute.core.util.primitive.IntUtils;
-import jcompute.core.util.primitive.LongUtils;
+import jcompute.util.primitive.IntUtils;
+import jcompute.util.primitive.LongUtils;
 import tools.jackson.databind.ObjectMapper;
 
 public record SafeTensorsFormatHeader(

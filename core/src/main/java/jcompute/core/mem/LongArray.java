@@ -31,8 +31,8 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import org.jspecify.annotations.Nullable;
 
-import jcompute.core.io.LongMarshaller;
-import jcompute.core.shape.Shape;
+import jcompute.core.Shape;
+import jcompute.util.io.LongMarshaller;
 
 public record LongArray(
         Shape shape,

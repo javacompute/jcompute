@@ -28,9 +28,9 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
 
-import jcompute.core.exception.JComputeException;
 import jcompute.core.mem.JComputeArray;
 import jcompute.opencl.ClMem.MemMode;
+import jcompute.util.exception.JComputeException;
 
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ClContext implements AutoCloseable {

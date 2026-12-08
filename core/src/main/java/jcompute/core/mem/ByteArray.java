@@ -30,9 +30,9 @@ import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 
 import org.jspecify.annotations.Nullable;
 
-import jcompute.core.shape.Shape;
-import jcompute.core.util.function.LongToByteFunction;
-import jcompute.core.util.primitive.ByteUtils;
+import jcompute.core.Shape;
+import jcompute.util.function.LongToByteFunction;
+import jcompute.util.primitive.ByteUtils;
 
 public record ByteArray(
         Shape shape,

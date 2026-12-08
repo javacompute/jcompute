@@ -30,7 +30,7 @@ import org.jocl.cl_platform_id;
 import static org.jocl.CL.clGetDeviceIDs;
 import static org.jocl.CL.clGetPlatformInfo;
 
-import jcompute.core.internal.DeferredLazyConstant;
+import jcompute.internal.DeferredLazyConstant;
 import jcompute.opencl.ClDevice;
 import jcompute.opencl.ClPlatform;
 

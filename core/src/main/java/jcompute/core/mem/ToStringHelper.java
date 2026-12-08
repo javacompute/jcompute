@@ -20,8 +20,8 @@ package jcompute.core.mem;
 
 import lombok.RequiredArgsConstructor;
 
-import jcompute.core.shape.Shape;
-import jcompute.core.util.function.LongToStringFunction;
+import jcompute.core.Shape;
+import jcompute.util.function.LongToStringFunction;
 
 @RequiredArgsConstructor
 final class ToStringHelper {

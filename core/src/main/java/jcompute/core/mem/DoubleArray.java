@@ -28,7 +28,7 @@ import static java.lang.foreign.ValueLayout.JAVA_DOUBLE;
 
 import org.jspecify.annotations.Nullable;
 
-import jcompute.core.shape.Shape;
+import jcompute.core.Shape;
 
 public record DoubleArray(
         Shape shape,

@@ -33,8 +33,8 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 
 import org.jspecify.annotations.Nullable;
 
-import jcompute.core.io.IntMarshaller;
-import jcompute.core.shape.Shape;
+import jcompute.core.Shape;
+import jcompute.util.io.IntMarshaller;
 
 public record IntArray(
         Shape shape,

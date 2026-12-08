@@ -29,10 +29,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import jcompute.core.Shape;
 import jcompute.core.mem.LongArray;
-import jcompute.core.shape.Shape;
-import jcompute.core.util.timing.Timing;
 import jcompute.opencl.bytedeco.util.PointerUtils;
+import jcompute.util.timing.Timing;
 
 class MemoryTransferSpeedTest {
 

@@ -26,12 +26,12 @@ import org.jspecify.annotations.Nullable;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 
+import jcompute.core.Shape;
 import jcompute.core.mem.ByteArray;
 import jcompute.core.mem.DoubleArray;
 import jcompute.core.mem.JComputeArray;
 import jcompute.core.mem.LongArray;
 import jcompute.core.mem.ShortArray;
-import jcompute.core.shape.Shape;
 import jcompute.opencl.ClCommandQueue;
 import jcompute.opencl.ClContext;
 import jcompute.opencl.ClKernel;

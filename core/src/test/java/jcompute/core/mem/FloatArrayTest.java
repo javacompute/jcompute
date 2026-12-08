@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import lombok.RequiredArgsConstructor;
 
-import jcompute.core.shape.Shape;
+import jcompute.core.Shape;
 
 class FloatArrayTest {
 

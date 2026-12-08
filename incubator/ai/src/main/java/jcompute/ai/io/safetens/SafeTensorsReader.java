@@ -22,8 +22,8 @@ import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 
-import jcompute.core.exception.JComputeException;
-import jcompute.core.io.FileChannelReader;
+import jcompute.util.exception.JComputeException;
+import jcompute.util.io.FileChannelReader;
 
 public record SafeTensorsReader(Path modelPath) {
 

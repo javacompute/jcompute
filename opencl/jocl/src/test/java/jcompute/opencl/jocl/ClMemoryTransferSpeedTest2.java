@@ -28,12 +28,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import jcompute.core.Shape;
 import jcompute.core.mem.LongArray;
-import jcompute.core.shape.Shape;
-import jcompute.core.util.timing.Timing;
-import jcompute.core.util.timing.Timing.StopWatch;
 import jcompute.opencl.ClContext;
 import jcompute.opencl.ClDevice;
+import jcompute.util.timing.Timing;
+import jcompute.util.timing.Timing.StopWatch;
 
 class ClMemoryTransferSpeedTest2 {
 

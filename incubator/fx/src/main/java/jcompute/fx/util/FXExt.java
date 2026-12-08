@@ -48,10 +48,10 @@ import javafx.scene.text.Text;
 import javafx.scene.transform.Rotate;
 import javafx.scene.transform.Transform;
 import javafx.scene.transform.Translate;
-import jcompute.core.util.coors.Cartesian2;
-import jcompute.core.util.coors.Cartesian3;
 import jcompute.fx.cam.ControlableCamera;
 import jcompute.fx.cam.DefaultCameraControl;
+import jcompute.geometry.Cartesian2;
+import jcompute.geometry.Cartesian3;
 
 @UtilityClass
 public class FXExt {

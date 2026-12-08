@@ -21,10 +21,10 @@ package jcompute.opencl.ffm;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
+import jcompute.core.Shape;
 import jcompute.core.mem.ByteArray;
 import jcompute.core.mem.IntArray;
 import jcompute.core.mem.LongArray;
-import jcompute.core.shape.Shape;
 import jcompute.opencl.ffm._CL.AddressArray;
 import jcompute.opencl.ffm._CL.UInt;
 import jcompute.opencl.ffm._CL.ULong;
