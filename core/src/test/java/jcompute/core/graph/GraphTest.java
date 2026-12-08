@@ -1,0 +1,156 @@
+/*
+ *  Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *        http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ */
+package jcompute.core.graph;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GraphTest {
+
+    @Test
+    void undirectedBuilder() {
+        var builder = GraphBuilder.undirected(Integer.class);
+        for (int i = 0; i < 4; i++) {
+            builder.addNode(i);
+        }
+        builder.addEdge(0, 1);
+        builder.addEdge(1, 2);
+        builder.addEdge(2, 3);
+        builder.addEdge(3, 0);
+        assertEquals(4, builder.nodeCount());
+        assertEquals(4, builder.edgeCount());
+        builder.addEdge(0, 1); // duplicate edge: builder counts it, kernel de-duplicates
+        assertEquals(5, builder.edgeCount());
+
+        var kernel = builder.build().kernel();
+        assertEquals(4, kernel.nodeCount());
+        // undirected: each edge reflected in both adjacency lists
+        assertEquals(8, kernel.edgeCount());
+        assertEquals(List.of(1, 3), kernel.streamNeighbors(0).boxed().toList());
+    }
+
+    @Test
+    void directedKernel() {
+        var kernel = new GraphKernel(3, GraphKernel.GraphCharacteristic.directed());
+        kernel.addEdge(0, 1);
+        assertEquals(1, kernel.edgeCount());
+        assertEquals(0, kernel.neighborCount(1));
+
+        var undirected = kernel.toUndirected();
+        assertEquals(2, undirected.edgeCount());
+        assertEquals(1, undirected.neighborCount(1));
+        // original kernel not affected
+        assertEquals(1, kernel.edgeCount());
+    }
+
+    @Test
+    void forAdjacency() {
+        var kernel = GraphKernel.forAdjacency(
+                List.of(1, 2, 3, 4),
+                (a, b) -> Math.abs(a - b) == 1);
+        // chain 1-2-3-4, each edge in both directions; includes out-edges of the last node
+        assertEquals(6, kernel.edgeCount());
+        assertEquals(1, kernel.neighborCount(0));
+        assertEquals(1, kernel.neighborCount(3));
+    }
+
+    @Test
+    void shortestPath() {
+        var kernel = new GraphKernel(4, GraphKernel.GraphCharacteristic.directed());
+        kernel.addEdge(0, 1);
+        kernel.addEdge(1, 2);
+        kernel.addEdge(2, 3);
+
+        assertEquals(0, kernel.shortestPathEdgeCount(0, 0, 10));
+        assertEquals(3, kernel.shortestPathEdgeCount(0, 3, 10));
+        assertEquals(-1, kernel.shortestPathEdgeCount(3, 0, 10)); // directed chain
+
+        var undirected = kernel.toUndirected();
+        assertEquals(3, undirected.shortestPathEdgeCount(3, ind -> ind == 0, 10));
+        assertEquals(-1, undirected.shortestPathEdgeCount(0, 3, 2)); // maxDepth exhausted
+    }
+
+    @Test
+    void weaklyConnectedComponents() {
+        var kernel = new GraphKernel(5, GraphKernel.GraphCharacteristic.directed());
+        kernel.addEdge(0, 1);
+        kernel.addEdge(1, 2);
+        kernel.addEdge(3, 4);
+
+        var components = kernel.findWeaklyConnectedNodes();
+        assertEquals(2, components.size());
+        assertEquals(3, components.get(0).length);
+        assertEquals(2, components.get(1).length);
+    }
+
+    @Test
+    void subGraph() {
+        var kernel = new GraphKernel(4, GraphKernel.GraphCharacteristic.undirected());
+        kernel.addEdge(0, 1);
+        kernel.addEdge(1, 2);
+        kernel.addEdge(2, 3);
+
+        assertEquals(0, kernel.subGraph(new int[] { 0, 2 }).edgeCount());
+        // undirected edgeCount sums both adjacency lists, i.e. each edge counts twice
+        assertEquals(4, kernel.subGraph(new int[] { 0, 1, 2 }).edgeCount());
+    }
+
+    @Test
+    void graphTransformations() {
+        var builder = GraphBuilder.undirected(Integer.class);
+        for (int i = 0; i < 4; i++) {
+            builder.addNode(i);
+        }
+        builder.addEdge(0, 1);
+        builder.addEdge(1, 2);
+        builder.addEdge(2, 3);
+        builder.addEdge(3, 0);
+        builder.addEdge(0, 2, "diag");
+        var graph = builder.build();
+
+        assertEquals(Optional.of("diag"), graph.getEdgeAttribute(0, 2));
+        assertEquals(Optional.of("diag"), graph.getEdgeAttribute(2, 0)); // undirected packing
+
+        var filtered = graph.filter(i -> i % 2 == 0);
+        assertEquals(2, filtered.kernel().nodeCount());
+        assertEquals(2, filtered.kernel().edgeCount());
+        assertEquals(Optional.of("diag"), filtered.getEdgeAttribute(0, 1)); // edge preserved, repacked
+
+        var mapped = graph.map(i -> "n" + i);
+        assertEquals(List.of("n0", "n1", "n2", "n3"), mapped.nodes());
+
+        var sorted = graph.sorted(Comparator.reverseOrder());
+        assertEquals(List.of(3, 2, 1, 0), sorted.nodes());
+        assertEquals(graph.kernel().edgeCount(), sorted.kernel().edgeCount());
+
+        var visited = new ArrayList<Integer>();
+        graph.visitNeighbors(0, visited::add);
+        assertEquals(3, visited.size()); // 0 is connected to 1, 3 and 2 (diagonal)
+
+        assertTrue(graph.toString().contains(" - "));
+    }
+
+}

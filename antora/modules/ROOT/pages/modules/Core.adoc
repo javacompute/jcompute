@@ -6,4 +6,7 @@
 | jcompute-core
 | Common data structures (shapes, primitive arrays backed by `MemorySegment`) and general purpose compute utilities.
 
+| graph
+| Lightweight graph support: `Graph`, `GraphKernel` and `GraphBuilder` provide adjacency-list based nodes/edges with traversal, sub-graph, filtering, sorting and shortest-path helpers.
+
 |===
