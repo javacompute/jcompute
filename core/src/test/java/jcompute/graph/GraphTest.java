@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -132,6 +133,34 @@ class GraphTest {
         directed.addEdge(2, 3);
         assertEquals(3, directed.bidirectionalShortestPathEdgeCount(0, 3, 10));
         assertEquals(-1, directed.bidirectionalShortestPathEdgeCount(3, 0, 10)); // backward search finds no path
+    }
+
+    @Test
+    void shortestPathNodeIndexes() {
+        var kernel = new GraphKernel(4, GraphKernel.GraphCharacteristic.directed());
+        kernel.addEdge(0, 1);
+        kernel.addEdge(1, 2);
+        kernel.addEdge(2, 3);
+
+        assertArrayEquals(new int[] { 0, 1, 2, 3 }, kernel.shortestPath(0, 3, 10).orElseThrow());
+        assertArrayEquals(new int[] { 3 }, kernel.shortestPath(3, 3, 10).orElseThrow());
+        assertTrue(kernel.shortestPath(3, 0, 10).isEmpty()); // directed chain
+        assertTrue(kernel.shortestPath(0, 3, 2).isEmpty()); // maxDepth exhausted
+
+        // undirected: every reported path step is an actual edge, and its length matches the edge-count search
+        var undirected = kernel.toUndirected();
+        for (int start = 0; start < 4; start++) {
+            for (int endValue = 0; endValue < 4; endValue++) {
+                final int end = endValue;
+                final int[] path = undirected.shortestPath(start, end, 10).orElseThrow();
+                assertEquals(undirected.shortestPathEdgeCount(start, end, 10) + 1, path.length);
+                for (int i = 0; i + 1 < path.length; i++) {
+                    final int from = path[i];
+                    final int to = path[i + 1];
+                    assertTrue(undirected.streamNeighbors(from).anyMatch(j -> j == to));
+                }
+            }
+        }
     }
 
     @Test

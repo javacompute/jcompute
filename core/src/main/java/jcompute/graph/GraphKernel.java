@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.TreeSet;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
@@ -200,17 +201,32 @@ public final class GraphKernel {
      * Returns the shortest path edge count from the start node to the end node,
      * or {@code -1} when not reachable within {@code maxDepth} hops.
      * <p>
+     * Derives its result from {@link #shortestPath(int, int, int)}:
+     * the path's length minus one.
+     */
+    public int bidirectionalShortestPathEdgeCount(final int startIndex, final int endIndex, final int maxDepth) {
+        return shortestPath(startIndex, endIndex, maxDepth)
+                .map(path -> path.length - 1)
+                .orElse(-1);
+    }
+
+    /**
+     * Returns the zero-based node indexes along a shortest path from the start node
+     * to the end node, both endpoints included, so the array length is the path's
+     * edge count plus one; or empty when not reachable within
+     * {@code maxDepth} hops.
+     * <p>
      * Speeds up the search by running breadth-first from both ends simultaneously:
      * each step expands whichever frontier is smaller, so the two searches meet
      * near the middle of the path. For directed graphs, the backward search
      * follows reversed edges.
      */
-    public int bidirectionalShortestPathEdgeCount(final int startIndex, final int endIndex, final int maxDepth) {
+    public Optional<int[]> shortestPath(final int startIndex, final int endIndex, final int maxDepth) {
         if (startIndex == endIndex) {
-            return 0;
+            return Optional.of(new int[] { startIndex });
         }
         if (maxDepth <= 0) {
-            return -1;
+            return Optional.empty();
         }
         assertBounds(startIndex);
         assertBounds(endIndex);
@@ -221,10 +237,14 @@ public final class GraphKernel {
 
         final var distFromStart = new int[nodeCount];
         final var distFromEnd = new int[nodeCount];
+        final var prevFromStart = new int[nodeCount];
+        final var prevFromEnd = new int[nodeCount];
         Arrays.fill(distFromStart, -1);
         Arrays.fill(distFromEnd, -1);
         distFromStart[startIndex] = 0;
         distFromEnd[endIndex] = 0;
+        prevFromStart[startIndex] = startIndex; // sentinel: parent chains terminate at their source
+        prevFromEnd[endIndex] = endIndex;
 
         var forwardFrontier = new IntList();
         var backwardFrontier = new IntList();
@@ -234,6 +254,7 @@ public final class GraphKernel {
         var forwardDepth = 0; // frontier nodes are this many hops from the start node
         var backwardDepth = 0;
         var best = -1;
+        var meetingNode = -1;
 
         while ((forwardFrontier.isNotEmpty() || backwardFrontier.isNotEmpty())
                 && forwardDepth + backwardDepth <= maxDepth) {
@@ -249,6 +270,9 @@ public final class GraphKernel {
             final var dist = expandForward
                     ? distFromStart
                     : distFromEnd;
+            final var prev = expandForward
+                    ? prevFromStart
+                    : prevFromEnd;
             final var distOpposite = expandForward
                     ? distFromEnd
                     : distFromStart;
@@ -263,13 +287,18 @@ public final class GraphKernel {
                     final int neighborIndex = neighbors.get(j);
                     if (distOpposite[neighborIndex] >= 0) {
                         // frontier meets the opposite search at this node
-                        final int candidate = depth + 1 + distOpposite[neighborIndex];
+                        final int thisSideDist = dist[neighborIndex] >= 0
+                                ? dist[neighborIndex]
+                                : depth + 1;
+                        final int candidate = thisSideDist + distOpposite[neighborIndex];
                         if (candidate <= maxDepth && (best == -1 || candidate < best)) {
                             best = candidate;
+                            meetingNode = neighborIndex;
                         }
                     }
                     if (dist[neighborIndex] < 0) {
                         dist[neighborIndex] = depth + 1;
+                        prev[neighborIndex] = frontier.get(i);
                         next.add(neighborIndex);
                     }
                 }
@@ -282,7 +311,25 @@ public final class GraphKernel {
                 backwardDepth++;
             }
         }
-        return best;
+        if (best == -1) {
+            return Optional.empty();
+        }
+
+        // stitch the two search trees together at the meeting node:
+        // start -> ... -> meetingNode -> ... -> end
+        final int[] path = new int[best + 1];
+        int position = distFromStart[meetingNode];
+        for (int node = meetingNode; node != startIndex; node = prevFromStart[node]) {
+            path[position--] = node;
+        }
+        path[0] = startIndex;
+        for (int node = prevFromEnd[meetingNode], backwardPosition = distFromStart[meetingNode] + 1;
+                node != endIndex;
+                node = prevFromEnd[node]) {
+            path[backwardPosition++] = node;
+        }
+        path[path.length - 1] = endIndex; // the backward loop stops before the end node
+        return Optional.of(path);
     }
 
     /**
