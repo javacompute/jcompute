@@ -143,23 +143,29 @@ additional
 				<version>${project.version}</version>
 			</dependency>
 
+			<dependency>
+				<groupId>io.github.javacompute</groupId>
+				<artifactId>jcompute-linalg</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
 			<!-- EXPERIMENTAL (not part of the public release) -->
 
 			<dependency>
 				<groupId>io.github.javacompute</groupId>
-				<artifactId>jcompute-experimental</artifactId>
+				<artifactId>jcompute-examples</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
 			<dependency>
 				<groupId>io.github.javacompute</groupId>
-				<artifactId>jcompute-ai</artifactId>
+				<artifactId>jcompute-incubator-ai</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
 			<dependency>
 				<groupId>io.github.javacompute</groupId>
-				<artifactId>jcompute-fx</artifactId>
+				<artifactId>jcompute-incubator-fx</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
@@ -267,8 +273,10 @@ additional
 		<module>core</module>
 		<module>opencl</module>
 		<module>combinatorics</module>
+		<module>linalg</module>
 		<!-- experimental modules, not part of the public release -->
-		<module>experimental</module>
+		<module>incubator</module>
+		<module>examples</module>
 	</modules>
 
 	<!-- META DATA -->

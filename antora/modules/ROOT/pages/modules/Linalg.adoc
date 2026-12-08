@@ -1,0 +1,9 @@
+= Linalg
+
+[cols="1m,5a"]
+|===
+
+| jcompute-linalg
+| Provides exact solvers for systems of linear equations: rational arithmetic ({@code Rational}), a {@code LinearSystem} value object and {@code LinearSolver.solveExact} (Gauss-Jordan elimination over the rationals), reporting rank, free variables and which variables are determined across the whole solution space.
+
+|===

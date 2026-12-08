@@ -29,14 +29,14 @@
         <relativePath>../../parent</relativePath>
     </parent>
 
-    <artifactId>jcompute-fx</artifactId>
-    <name>JCompute - Experimental (JavaFx)</name>
+    <artifactId>jcompute-incubator-ai</artifactId>
+    <name>JCompute - AI (Incubator)</name>
     <description>
-        JCompute - JavaFx Library
+        JCompute - Artificial Intelligence Library
     </description>
 
     <properties>
-        <jar-plugin.automaticModuleName>jcompute.fx</jar-plugin.automaticModuleName>
+        <jar-plugin.automaticModuleName>jcompute.ai</jar-plugin.automaticModuleName>
     </properties>
 
     <dependencies>
@@ -47,27 +47,24 @@
         </dependency>
 
         <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-base</artifactId>
+            <groupId>io.github.javacompute</groupId>
+            <artifactId>jcompute-opencl-applib</artifactId>
+            <optional>true</optional>
         </dependency>
+        
         <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-controls</artifactId>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-swing</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-fxml</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-web</artifactId>
-        </dependency>
-
+        
         <!-- TESTING -->
+
+        <!-- arbitrary choice of binding -->
+        <dependency>
+            <groupId>io.github.javacompute</groupId>
+            <artifactId>jcompute-opencl-bytedeco</artifactId>
+            <scope>test</scope>
+        </dependency>
 
     </dependencies>
 

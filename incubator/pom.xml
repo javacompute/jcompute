@@ -26,46 +26,21 @@
         <groupId>io.github.javacompute</groupId>
         <artifactId>jcompute-parent</artifactId>
         <version>${revision}</version>
-        <relativePath>../../parent</relativePath>
+        <relativePath>../parent</relativePath>
     </parent>
 
-    <artifactId>jcompute-ai</artifactId>
-    <name>JCompute - Experimental (AI)</name>
+    <artifactId>jcompute-incubator</artifactId>
+    <name>JCompute - Incubator</name>
     <description>
-        JCompute - Artificial Intelligence Library
+        Aggregates experimental JCompute modules, which are not part of the
+        public release. Their API and behavior may change at any time.
     </description>
 
-    <properties>
-        <jar-plugin.automaticModuleName>jcompute.ai</jar-plugin.automaticModuleName>
-    </properties>
+    <packaging>pom</packaging>
 
-    <dependencies>
-
-        <dependency>
-            <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-core</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-opencl-applib</artifactId>
-            <optional>true</optional>
-        </dependency>
-        
-        <dependency>
-            <groupId>tools.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-        </dependency>
-        
-        <!-- TESTING -->
-
-        <!-- arbitrary choice of binding -->
-        <dependency>
-            <groupId>io.github.javacompute</groupId>
-            <artifactId>jcompute-opencl-bytedeco</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-    </dependencies>
+    <modules>
+        <module>ai</module>
+        <module>fx</module>
+    </modules>
 
 </project>
