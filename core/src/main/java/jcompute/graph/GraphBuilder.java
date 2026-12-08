@@ -142,7 +142,8 @@ public class GraphBuilder<T> {
         return new Graph<>(
                 kernel,
                 List.copyOf(nodeList),
-                Map.copyOf(edgeAttributeByPackedEdgeIndex));
+                Map.copyOf(edgeAttributeByPackedEdgeIndex),
+                Map.copyOf(indexByNode));
     }
 
     // -- HELPER

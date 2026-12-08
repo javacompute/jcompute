@@ -21,12 +21,14 @@ package jcompute.graph;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jcompute.graph.GraphBuilder;
@@ -203,6 +205,18 @@ class GraphTest {
 
         assertEquals(Optional.of("diag"), graph.getEdgeAttribute(0, 2));
         assertEquals(Optional.of("diag"), graph.getEdgeAttribute(2, 0)); // undirected packing
+        assertEquals(2, graph.node(2));
+        assertEquals(Optional.of(2), graph.nodeIndex(2));
+        assertEquals(Optional.empty(), graph.nodeIndex(99));
+
+        // duplicate nodes are rejected: the record guards its index-mirror invariant
+        assertThrows(IllegalArgumentException.class, () -> new Graph<>(
+                new GraphKernel(2, GraphKernel.GraphCharacteristic.directed()),
+                List.of(1, 1),
+                Map.of(),
+                Map.of(1, 0)));
+        // a non-injective mapper would produce duplicate nodes
+        assertThrows(IllegalArgumentException.class, () -> graph.map(i -> 0));
 
         var filtered = graph.filter(i -> i % 2 == 0);
         assertEquals(2, filtered.kernel().nodeCount());
@@ -211,9 +225,11 @@ class GraphTest {
 
         var mapped = graph.map(i -> "n" + i);
         assertEquals(List.of("n0", "n1", "n2", "n3"), mapped.nodes());
+        assertEquals(Optional.of(2), mapped.nodeIndex("n2"));
 
         var sorted = graph.sorted(Comparator.reverseOrder());
         assertEquals(List.of(3, 2, 1, 0), sorted.nodes());
+        assertEquals(Optional.of(2), sorted.nodeIndex(1)); // index follows the sorted position
         assertEquals(graph.kernel().edgeCount(), sorted.kernel().edgeCount());
 
         var visited = new ArrayList<Integer>();

@@ -19,6 +19,7 @@
 package jcompute.graph;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -40,7 +41,41 @@ import jcompute.util.primitive.LongUtils;
 public record Graph<T>(
         GraphKernel kernel,
         List<T> nodes,
-        Map<Long, Object> edgeAttributeByPackedEdgeIndex) {
+        Map<Long, Object> edgeAttributeByPackedEdgeIndex,
+        Map<T, Integer> indexByNode) {
+
+    public Graph {
+        // guards the invariant: the node list holds no duplicates (per equals)
+        // and indexByNode mirrors it exactly, i.e. indexByNode.get(nodes.get(i)) == i
+        if (indexByNode.size() != nodes.size()) {
+            throw new IllegalArgumentException(
+                    "indexByNode does not mirror the node list: "
+                            + indexByNode.size() + " indexes for " + nodes.size() + " nodes");
+        }
+        for (int i = 0; i < nodes.size(); i++) {
+            final Integer index = indexByNode.get(nodes.get(i));
+            if (index == null || index != i) {
+                throw new IllegalArgumentException(
+                        "node at index " + i + " is missing from, or misplaced in, indexByNode");
+            }
+        }
+    }
+
+    /**
+     * Returns the node instance at the given zero-based index,
+     * the inverse of the node list position that kernel edges reference.
+     */
+    public T node(final int nodeIndex) {
+        return nodes.get(nodeIndex);
+    }
+
+    /**
+     * Returns the zero-based index of the given node instance,
+     * or empty when the node is not part of this graph.
+     */
+    public Optional<Integer> nodeIndex(final T node) {
+        return Optional.ofNullable(indexByNode.get(node));
+    }
 
     // -- TRAVERSAL
 
@@ -110,7 +145,12 @@ public record Graph<T>(
         var mappedNodes = nodes.stream()
                 .map(nodeMapper)
                 .toList();
-        return new Graph<>(kernel, mappedNodes, edgeAttributeByPackedEdgeIndex());
+        // mirrors the builder's duplicate handling: first occurrence wins
+        var indexByMappedNode = new HashMap<R, Integer>(mappedNodes.size());
+        for (int i = 0; i < mappedNodes.size(); i++) {
+            indexByMappedNode.putIfAbsent(mappedNodes.get(i), i);
+        }
+        return new Graph<>(kernel, mappedNodes, edgeAttributeByPackedEdgeIndex(), Map.copyOf(indexByMappedNode));
     }
 
     /**
