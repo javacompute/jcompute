@@ -15,6 +15,9 @@
 | jcompute-opencl-jocl
 | Java Binding for OpenCL (optional)
 
+| jcompute-opencl-kernels
+| GPU-backed compute kernels built on the applib API: set cover solver (`SetCoverKernels`, `SetCoverParams`). Requires a binding on the classpath at runtime.
+
 |===
 
 == Getting Started (Maven)

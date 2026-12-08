@@ -1,7 +1,6 @@
 * xref:TerminologyAndResources.adoc[Terminology And Resources]
 * xref:Modules.adoc[Modules]
 ** xref:modules/Core.adoc[Core]
-** xref:modules/Combinatorics.adoc[Combinatorics]
 ** xref:modules/Linalg.adoc[Linalg]
 ** xref:modules/OpenCL.adoc[OpenCL]
 * Examples

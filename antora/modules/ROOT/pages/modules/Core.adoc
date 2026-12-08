@@ -4,9 +4,21 @@
 |===
 
 | jcompute-core
-| Common data structures (shapes, primitive arrays backed by `MemorySegment`) and general purpose compute utilities.
+| Foundation module: general purpose compute data structures and utilities. Deliberately free of OpenCL dependencies, so it can be used by every other module (and by plain CPU code) without pulling in a binding.
 
-| graph
+| jcompute.core
+| `Shape` and `MatrixMultiply`, plus `mem`: primitive arrays (`ByteArray` ... `LongArray`) backed by `MemorySegment`.
+
+| jcompute.combinatorics
+| Iterates combinatorial search spaces without materializing them: Cartesian product index spaces (`product.IndexSpace0..8`, `IndexSpaceN`, `IndexSpaceComposite`, `Integrators`) and combinations (`Combinations`, `CombinationSpace`). Consumers receive indices via `MultiIntConsumer` (`jcompute.util.function`).
+
+| jcompute.geometry
+| Coordinate helpers: `Cartesian2`, `Cartesian3`, `Polar2`, `Polar3`.
+
+| jcompute.graph
 | Lightweight graph support: `Graph`, `GraphKernel` and `GraphBuilder` provide adjacency-list based nodes/edges with traversal, sub-graph, filtering, sorting and shortest-path helpers.
+
+| jcompute.util
+| General purpose utilities: `function` (consumer/function interfaces), `primitive` (packing utils), `io` (marshalling, compression), `partition`, `timing`, `exception`.
 
 |===
