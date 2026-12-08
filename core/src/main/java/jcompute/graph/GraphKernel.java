@@ -19,6 +19,7 @@
 package jcompute.graph;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -187,9 +188,101 @@ public final class GraphKernel {
     /**
      * Returns the shortest path edge count from the start node to the end node,
      * or {@code -1} when not reachable within {@code maxDepth} hops.
+     * <p>
+     * Delegates to {@link #bidirectionalShortestPathEdgeCount(int, int, int)},
+     * which expands breadth-first from both ends simultaneously.
      */
     public int shortestPathEdgeCount(final int startIndex, final int endIndex, final int maxDepth) {
-        return shortestPathEdgeCount(startIndex, ind -> ind == endIndex, maxDepth);
+        return bidirectionalShortestPathEdgeCount(startIndex, endIndex, maxDepth);
+    }
+
+    /**
+     * Returns the shortest path edge count from the start node to the end node,
+     * or {@code -1} when not reachable within {@code maxDepth} hops.
+     * <p>
+     * Speeds up the search by running breadth-first from both ends simultaneously:
+     * each step expands whichever frontier is smaller, so the two searches meet
+     * near the middle of the path. For directed graphs, the backward search
+     * follows reversed edges.
+     */
+    public int bidirectionalShortestPathEdgeCount(final int startIndex, final int endIndex, final int maxDepth) {
+        if (startIndex == endIndex) {
+            return 0;
+        }
+        if (maxDepth <= 0) {
+            return -1;
+        }
+        assertBounds(startIndex);
+        assertBounds(endIndex);
+
+        final var backwardAdjacency = isUndirected()
+                ? adjacencyList
+                : reverseAdjacency();
+
+        final var distFromStart = new int[nodeCount];
+        final var distFromEnd = new int[nodeCount];
+        Arrays.fill(distFromStart, -1);
+        Arrays.fill(distFromEnd, -1);
+        distFromStart[startIndex] = 0;
+        distFromEnd[endIndex] = 0;
+
+        var forwardFrontier = new IntList();
+        var backwardFrontier = new IntList();
+        forwardFrontier.add(startIndex);
+        backwardFrontier.add(endIndex);
+
+        var forwardDepth = 0; // frontier nodes are this many hops from the start node
+        var backwardDepth = 0;
+        var best = -1;
+
+        while ((forwardFrontier.isNotEmpty() || backwardFrontier.isNotEmpty())
+                && forwardDepth + backwardDepth <= maxDepth) {
+
+            final var expandForward = forwardFrontier.isNotEmpty()
+                    && (backwardFrontier.isEmpty() || forwardFrontier.size() <= backwardFrontier.size());
+            final var frontier = expandForward
+                    ? forwardFrontier
+                    : backwardFrontier;
+            final var adjacency = expandForward
+                    ? adjacencyList
+                    : backwardAdjacency;
+            final var dist = expandForward
+                    ? distFromStart
+                    : distFromEnd;
+            final var distOpposite = expandForward
+                    ? distFromEnd
+                    : distFromStart;
+            final var depth = expandForward
+                    ? forwardDepth
+                    : backwardDepth;
+
+            final var next = new IntList();
+            for (int i = 0; i < frontier.size(); i++) {
+                final var neighbors = adjacency.get(frontier.get(i));
+                for (int j = 0; j < neighbors.size(); j++) {
+                    final int neighborIndex = neighbors.get(j);
+                    if (distOpposite[neighborIndex] >= 0) {
+                        // frontier meets the opposite search at this node
+                        final int candidate = depth + 1 + distOpposite[neighborIndex];
+                        if (candidate <= maxDepth && (best == -1 || candidate < best)) {
+                            best = candidate;
+                        }
+                    }
+                    if (dist[neighborIndex] < 0) {
+                        dist[neighborIndex] = depth + 1;
+                        next.add(neighborIndex);
+                    }
+                }
+            }
+            if (expandForward) {
+                forwardFrontier = next;
+                forwardDepth++;
+            } else {
+                backwardFrontier = next;
+                backwardDepth++;
+            }
+        }
+        return best;
     }
 
     /**
@@ -230,6 +323,24 @@ public final class GraphKernel {
     }
 
     // -- HELPER
+
+    /**
+     * Returns adjacency lists of the graph with all edges reversed,
+     * for walking a directed graph backwards from the end node.
+     */
+    private List<IntList> reverseAdjacency() {
+        final var reversed = new ArrayList<IntList>(nodeCount);
+        for (int i = 0; i < nodeCount; i++) {
+            reversed.add(new IntList());
+        }
+        for (int u = 0; u < nodeCount; u++) {
+            final var neighbors = adjacencyList.get(u);
+            for (int i = 0; i < neighbors.size(); i++) {
+                reversed.get(neighbors.get(i)).add(u);
+            }
+        }
+        return reversed;
+    }
 
     private void assertBounds(final int nodeIndex) {
         if (!isWithinBounds(nodeIndex)) {

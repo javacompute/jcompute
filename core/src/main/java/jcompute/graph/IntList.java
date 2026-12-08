@@ -61,6 +61,10 @@ final class IntList {
         return size;
     }
 
+    boolean isEmpty() {
+        return size == 0;
+    }
+
     boolean isNotEmpty() {
         return size > 0;
     }

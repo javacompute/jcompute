@@ -97,6 +97,44 @@ class GraphTest {
     }
 
     @Test
+    void bidirectionalShortestPath() {
+        // 4x4 grid, nodes indexed row-major
+        final int side = 4;
+        final int nodeCount = side * side;
+        var kernel = new GraphKernel(nodeCount, GraphKernel.GraphCharacteristic.undirected());
+        for (int r = 0; r < side; r++) {
+            for (int c = 0; c < side; c++) {
+                final int node = r * side + c;
+                if (c + 1 < side) {
+                    kernel.addEdge(node, node + 1);
+                }
+                if (r + 1 < side) {
+                    kernel.addEdge(node, node + side);
+                }
+            }
+        }
+        // bidirectional search agrees with the single-source search for all node pairs
+        for (int start = 0; start < nodeCount; start++) {
+            for (int endValue = 0; endValue < nodeCount; endValue++) {
+                final int end = endValue;
+                assertEquals(
+                        kernel.shortestPathEdgeCount(start, ind -> ind == end, nodeCount),
+                        kernel.bidirectionalShortestPathEdgeCount(start, end, nodeCount));
+            }
+        }
+        assertEquals(0, kernel.bidirectionalShortestPathEdgeCount(2, 2, 10));
+        assertEquals(6, kernel.bidirectionalShortestPathEdgeCount(0, 15, 6)); // cap equals path length
+        assertEquals(-1, kernel.bidirectionalShortestPathEdgeCount(0, 15, 5)); // cap below path length
+
+        var directed = new GraphKernel(4, GraphKernel.GraphCharacteristic.directed());
+        directed.addEdge(0, 1);
+        directed.addEdge(1, 2);
+        directed.addEdge(2, 3);
+        assertEquals(3, directed.bidirectionalShortestPathEdgeCount(0, 3, 10));
+        assertEquals(-1, directed.bidirectionalShortestPathEdgeCount(3, 0, 10)); // backward search finds no path
+    }
+
+    @Test
     void weaklyConnectedComponents() {
         var kernel = new GraphKernel(5, GraphKernel.GraphCharacteristic.directed());
         kernel.addEdge(0, 1);
