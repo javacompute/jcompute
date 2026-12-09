@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -188,6 +189,112 @@ class GraphTest {
         assertEquals(0, kernel.subGraph(new int[] { 0, 2 }).edgeCount());
         // undirected edgeCount sums both adjacency lists, i.e. each edge counts twice
         assertEquals(4, kernel.subGraph(new int[] { 0, 1, 2 }).edgeCount());
+    }
+
+    @Test
+    void hamiltonianCycle() {
+        // 4-cycle: 0-1-2-3-0
+        var cycle = new GraphKernel(4, GraphKernel.GraphCharacteristic.undirected());
+        cycle.addEdge(0, 1);
+        cycle.addEdge(1, 2);
+        cycle.addEdge(2, 3);
+        cycle.addEdge(3, 0);
+        var found = cycle.findHamiltonianCycle().orElseThrow();
+        assertEquals(4, found.length);
+        assertIsHamiltonianCycle(cycle, found);
+
+        // 3x3 grid has no Hamiltonian cycle (odd cell count, bipartite imbalance)
+        var grid = gridKernel(3, 3);
+        assertTrue(grid.findHamiltonianCycle().isEmpty());
+
+        // 2x3 grid (6 nodes, balanced) has a Hamiltonian cycle
+        var grid2x3 = gridKernel(2, 3);
+        assertIsHamiltonianCycle(grid2x3, grid2x3.findHamiltonianCycle().orElseThrow());
+
+        // a graph with a degree-1 node has no cycle
+        var withLeaf = new GraphKernel(3, GraphKernel.GraphCharacteristic.undirected());
+        withLeaf.addEdge(0, 1);
+        withLeaf.addEdge(1, 2);
+        assertTrue(withLeaf.findHamiltonianCycle().isEmpty());
+
+        // directed graphs are rejected
+        var directed = new GraphKernel(4, GraphKernel.GraphCharacteristic.directed());
+        directed.addEdge(0, 1);
+        directed.addEdge(1, 2);
+        directed.addEdge(2, 3);
+        directed.addEdge(3, 0);
+        assertThrows(IllegalStateException.class, directed::findHamiltonianCycle);
+    }
+
+    @Test
+    void hamiltonianPath() {
+        // path graph 0-1-2-3
+        var path = new GraphKernel(4, GraphKernel.GraphCharacteristic.undirected());
+        path.addEdge(0, 1);
+        path.addEdge(1, 2);
+        path.addEdge(2, 3);
+        assertArrayEquals(new int[] { 0, 1, 2, 3 }, path.findHamiltonianPath().orElseThrow());
+
+        // 3x3 grid has a Hamiltonian path even though it has no cycle
+        var grid = gridKernel(3, 3);
+        assertTrue(grid.findHamiltonianCycle().isEmpty());
+        assertTrue(isHamiltonianPath(grid, grid.findHamiltonianPath().orElseThrow()));
+
+        // two disjoint triangles: no Hamiltonian path spans both
+        var disconnected = new GraphKernel(6, GraphKernel.GraphCharacteristic.undirected());
+        disconnected.addEdge(0, 1);
+        disconnected.addEdge(1, 2);
+        disconnected.addEdge(2, 0);
+        disconnected.addEdge(3, 4);
+        disconnected.addEdge(4, 5);
+        disconnected.addEdge(5, 3);
+        assertTrue(disconnected.findHamiltonianPath().isEmpty());
+    }
+
+    private static GraphKernel gridKernel(final int rows, final int columns) {
+        var kernel = new GraphKernel(rows * columns, GraphKernel.GraphCharacteristic.undirected());
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
+                final int node = r * columns + c;
+                if (c + 1 < columns) {
+                    kernel.addEdge(node, node + 1);
+                }
+                if (r + 1 < rows) {
+                    kernel.addEdge(node, node + columns);
+                }
+            }
+        }
+        return kernel;
+    }
+
+    private static void assertIsHamiltonianCycle(final GraphKernel kernel, final int[] order) {
+        assertEquals(kernel.nodeCount(), order.length);
+        var seen = new boolean[kernel.nodeCount()];
+        for (int i = 0; i < order.length; i++) {
+            assertFalse(seen[order[i]]);
+            seen[order[i]] = true;
+            final int from = order[i];
+            final int to = order[(i + 1) % order.length];
+            assertTrue(kernel.streamNeighbors(from).anyMatch(j -> j == to),
+                    "missing edge " + from + " - " + to);
+        }
+    }
+
+    private static boolean isHamiltonianPath(final GraphKernel kernel, final int[] order) {
+        assertEquals(kernel.nodeCount(), order.length);
+        var seen = new boolean[kernel.nodeCount()];
+        for (int i = 0; i < order.length; i++) {
+            assertFalse(seen[order[i]]);
+            seen[order[i]] = true;
+            if (i + 1 < order.length) {
+                final int from = order[i];
+                final int to = order[i + 1];
+                if (!kernel.streamNeighbors(from).anyMatch(j -> j == to)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     @Test

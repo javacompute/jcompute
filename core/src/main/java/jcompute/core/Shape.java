@@ -37,7 +37,7 @@ import jcompute.util.io.LongMarshaller;
  * corresponding dimension.
  *
  * <p>Shapes support up to three dimensions, addressed as
- * {@link #sizeX()}, {@link #sizeY()} and {@link #sizeZ()}. The global index (gid)
+ * {@link #sizeI()}, {@link #sizeJ()} and {@link #sizeK()}. The global index (gid)
  * of an element is computed row-major: for a 2D shape it is {@code i * sizeY + j},
  * see {@link #gid2d(long, long)}; for a 3D shape {@code (i * sizeY + j) * sizeZ + k},
  * see {@link #gid3d(long, long, long)}. In other words {@code i} is the slowest
@@ -49,11 +49,11 @@ import jcompute.util.io.LongMarshaller;
  *
  * @param dimensionCount the number of dimensions, in [0..3]
  * @param totalSize the product of all dimension sizes
- * @param sizeX length of the first (slowest varying) dimension
- * @param sizeY length of the second dimension, zero if {@code dimensionCount < 2}
- * @param sizeZ length of the third dimension, zero if {@code dimensionCount < 3}
+ * @param sizeI length of the first (slowest varying) dimension
+ * @param sizeJ length of the second dimension, zero if {@code dimensionCount < 2}
+ * @param sizeK length of the third dimension, zero if {@code dimensionCount < 3}
  */
-public value record Shape(int dimensionCount, long totalSize, long sizeX, long sizeY, long sizeZ)
+public value record Shape(int dimensionCount, long totalSize, long sizeI, long sizeJ, long sizeK)
 implements Serializable {
 
     public static Shape empty() {
@@ -64,13 +64,13 @@ implements Serializable {
         return new Shape(1, size, size, 0, 0);
     }
 
-    public static Shape of(final long sizeX, final long sizeY) {
-        return new Shape(2, Math.multiplyExact(sizeX, sizeY), sizeX, sizeY, 0);
+    public static Shape of(final long sizeI, final long sizeJ) {
+        return new Shape(2, Math.multiplyExact(sizeI, sizeJ), sizeI, sizeJ, 0);
     }
 
-    public static Shape of(final long sizeX, final long sizeY, final long sizeZ) {
+    public static Shape of(final long sizeI, final long sizeJ, final long sizeK) {
         return new Shape(3,
-                Math.multiplyExact(Math.multiplyExact(sizeX, sizeY), sizeZ), sizeX, sizeY, sizeZ);
+                Math.multiplyExact(Math.multiplyExact(sizeI, sizeJ), sizeK), sizeI, sizeJ, sizeK);
     }
 
     /**
@@ -112,7 +112,7 @@ implements Serializable {
      *                receives zero for any dimension that is not present
      */
     public void forEachAsInt(final BiIntConsumer onIndex) {
-    	final int upperI = Math.toIntExact(sizeX);
+    	final int upperI = Math.toIntExact(sizeI);
         switch (dimensionCount) {
         case 1: {
             for(int i = 0; i<upperI; ++i) {
@@ -121,7 +121,7 @@ implements Serializable {
             return;
         }
         case 2: {
-        	final int upperJ = Math.toIntExact(sizeY);
+        	final int upperJ = Math.toIntExact(sizeJ);
             for(int i = 0; i<upperI; ++i) {
             	for(int j = 0; j<upperJ; ++j) {
                     onIndex.accept(i, j);
@@ -143,14 +143,14 @@ implements Serializable {
     public void forEach(final BiLongConsumer onIndex) {
         switch (dimensionCount) {
         case 1: {
-            for(long i = 0L; i<sizeX; ++i) {
+            for(long i = 0L; i<sizeI; ++i) {
                 onIndex.accept(i, 0L);
             }
             return;
         }
         case 2: {
-            for(long i = 0L; i<sizeX; ++i) {
-            	for(long j = 0L; j<sizeY; ++j) {
+            for(long i = 0L; i<sizeI; ++i) {
+            	for(long j = 0L; j<sizeJ; ++j) {
                     onIndex.accept(i, j);
                 }
             }
@@ -165,7 +165,7 @@ implements Serializable {
      * Return the global index for given 2d index (i,j).
      */
     public long gid2d(final long i, final long j) {
-        return i * sizeY() + j;
+        return i * sizeJ() + j;
     }
 
     /**
@@ -177,23 +177,23 @@ implements Serializable {
     public void forEach(final TriLongConsumer onIndex) {
         switch (dimensionCount) {
         case 1: {
-            for(long i = 0L; i<sizeX; ++i) {
+            for(long i = 0L; i<sizeI; ++i) {
                 onIndex.accept(i, 0L, 0L);
             }
             return;
         }
         case 2: {
-            for(long i = 0L; i<sizeX; ++i) {
-                for(long j = 0L; j<sizeY; ++j) {
+            for(long i = 0L; i<sizeI; ++i) {
+                for(long j = 0L; j<sizeJ; ++j) {
                     onIndex.accept(i, j, 0L);
                 }
             }
             return;
         }
         case 3: {
-            for(long i = 0L; i<sizeX; ++i) {
-                for(long j = 0L; j<sizeY; ++j) {
-                    for(long k = 0L; k<sizeZ; ++k) {
+            for(long i = 0L; i<sizeI; ++i) {
+                for(long j = 0L; j<sizeJ; ++j) {
+                    for(long k = 0L; k<sizeK; ++k) {
                         onIndex.accept(i, j, k);
                     }
                 }
@@ -209,7 +209,18 @@ implements Serializable {
      * Return the global index for given 3d index (i,j,k).
      */
     public long gid3d(final long i, final long j, final long k) {
-        return ( i * sizeY() + j ) * sizeZ() + k;
+        return ( i * sizeJ() + j ) * sizeK() + k;
+    }
+
+    // -- RANGE CHECKS
+
+    public boolean isInRange(final long ...v) {
+        return switch (dimensionCount) {
+            case 1-> 0<=v[0] && v[0]<sizeI;
+            case 2-> 0<=v[0] && v[0]<sizeI && 0<=v[1] && v[1]<sizeJ;
+            case 3-> 0<=v[0] && v[0]<sizeI && 0<=v[1] && v[1]<sizeJ && 0<=v[2] && v[2]<sizeK;
+            default -> throw new IllegalArgumentException("Unexpected dimensionCount: " + dimensionCount);
+        };
     }
 
     // -- IO
@@ -224,12 +235,12 @@ implements Serializable {
             out.write(dimensionCount);
             if(dimensionCount==0) return;
             var marshaller = new LongMarshaller(1);
-            marshaller.write(sizeX, out);
+            marshaller.write(sizeI, out);
             if(dimensionCount>1) {
-                marshaller.write(sizeY, out);
+                marshaller.write(sizeJ, out);
             }
             if(dimensionCount>2) {
-                marshaller.write(sizeZ, out);
+                marshaller.write(sizeK, out);
             }
         } catch (IOException e) {
             throw JComputeException.wrap(e);

@@ -94,9 +94,9 @@ public final class ClCommandQueueBd extends ClCommandQueue {
             final ClKernel kernel, final int work_dim,
             final Shape globalSize, final Shape localSize) {
 
-        var global_work_size = new SizeTPointer(globalSize.sizeX(), globalSize.sizeY(), globalSize.sizeZ());
+        var global_work_size = new SizeTPointer(globalSize.sizeI(), globalSize.sizeJ(), globalSize.sizeK());
         var local_work_size = localSize!=null
-                ? new SizeTPointer(localSize.sizeX(), localSize.sizeY(), localSize.sizeZ())
+                ? new SizeTPointer(localSize.sizeI(), localSize.sizeJ(), localSize.sizeK())
                 : null;
 
         return OpenCL.clEnqueueNDRangeKernel(id(), ((ClKernelBd)kernel).id(), work_dim, null,

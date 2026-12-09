@@ -93,10 +93,10 @@ final class ClCommandQueueFFM extends ClCommandQueue {
 
     	try(var arena = Arena.ofConfined()) {
 	        final MemorySegment global_work_offset = MemorySegment.NULL;
-	        final MemorySegment global_work_size = LongArray.wrap(arena, globalSize.sizeX(), globalSize.sizeY(), globalSize.sizeZ())
+	        final MemorySegment global_work_size = LongArray.wrap(arena, globalSize.sizeI(), globalSize.sizeJ(), globalSize.sizeK())
 	        		.memorySegment();
 	        final MemorySegment local_work_size = localSize!=null
-	                ? LongArray.wrap(arena, localSize.sizeX(), localSize.sizeY(), localSize.sizeZ())
+	                ? LongArray.wrap(arena, localSize.sizeI(), localSize.sizeJ(), localSize.sizeK())
 	    	        		.memorySegment()
 	                : MemorySegment.NULL;
 	        return opencl_h.clEnqueueNDRangeKernel(address.memorySegment(), ((ClKernelFFM)kernel).id(), work_dim,

@@ -88,9 +88,9 @@ public final class ClCommandQueueJocl extends ClCommandQueue {
             final ClKernel kernel, final int work_dim,
             final Shape globalSize, final Shape localSize) {
 
-        final long[] global_work_size = new long[] {globalSize.sizeX(), globalSize.sizeY(), globalSize.sizeZ()};
+        final long[] global_work_size = new long[] {globalSize.sizeI(), globalSize.sizeJ(), globalSize.sizeK()};
         final long[] local_work_size = localSize!=null
-                ? new long[] {localSize.sizeX(), localSize.sizeY(), localSize.sizeZ()}
+                ? new long[] {localSize.sizeI(), localSize.sizeJ(), localSize.sizeK()}
                 : null;
 
         return CL.clEnqueueNDRangeKernel(id(), ((ClKernelJocl)kernel).id(), work_dim, null,

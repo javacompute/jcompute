@@ -18,9 +18,36 @@
  */
 package jcompute.util.function;
 
+import java.util.function.Consumer;
+
 @FunctionalInterface
 public interface IndexedConsumer<T> {
 
     void accept(int index, T value);
+
+    // -- UTILITY
+
+    /**
+     * Converts an {@link IndexedConsumer} into a {@link Consumer},
+     * having its index start at {@code offset},
+     * and incremented after each call.
+     */
+    static <T> Consumer<T> offset(final int offset, final IndexedConsumer<T> indexed){
+        return new Consumer<>(){
+            private int i = offset;
+            @Override public void accept(final T t) {
+                indexed.accept(i++, t);
+            }
+        };
+    }
+
+    /**
+     * Converts an {@link IndexedConsumer} into a {@link Consumer},
+     * having its index start at 0,
+     * and incremented after each call.
+     */
+    static <T> Consumer<T> zeroBased(final IndexedConsumer<T> indexed){
+        return offset(0, indexed);
+    }
 
 }

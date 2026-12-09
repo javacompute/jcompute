@@ -80,8 +80,8 @@ public record FloatArray(
             return this;
         var shapeIn = Shape.of(values.length, values[0].length);
         long capacity = shape.totalSize();
-        final int importSizeX = (int)shapeIn.sizeX();
-        final int importSizeY = (int)shapeIn.sizeY();
+        final int importSizeX = (int)shapeIn.sizeI();
+        final int importSizeY = (int)shapeIn.sizeJ();
         for(int i=0; i<importSizeX; ++i) {
             capacity-=importSizeY;
             if(capacity<0) {
@@ -162,8 +162,8 @@ public record FloatArray(
     public float[][] toArray2D() {
         if(shape.dimensionCount()!=2)
             throw new IllegalArgumentException("shape must be dim 2");
-        final int sizeX = Math.toIntExact(shape.sizeX());
-        final int sizeY = Math.toIntExact(shape.sizeY());
+        final int sizeX = Math.toIntExact(shape.sizeI());
+        final int sizeY = Math.toIntExact(shape.sizeJ());
         final long stride = sizeY * 4;
         var array2D = new float[sizeX][];
         for(int i = 0; i<sizeX; ++i) {
@@ -203,7 +203,7 @@ public record FloatArray(
         return switch (shape.dimensionCount()){
             case 1 -> this;
             case 2 -> {
-                var newShape = Shape.of(shape.sizeY(), shape.sizeX());
+                var newShape = Shape.of(shape.sizeJ(), shape.sizeI());
                 var newArray = FloatArray.of(arena, newShape);
                 shape.forEach((i, j, _)->{
                     var element = get(shape.gid2d(i, j));

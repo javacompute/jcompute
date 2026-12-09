@@ -37,7 +37,7 @@ final class ToStringHelper {
         switch (shape.dimensionCount()) {
             case 1 -> {
                 sb.append("{");
-                for (long i = 0L; i < shape.sizeX() && --remainigElementsToPrint >= 0; ++i) {
+                for (long i = 0L; i < shape.sizeI() && --remainigElementsToPrint >= 0; ++i) {
                     if (i > 0) {
                         sb.append(", ");
                     }
@@ -50,12 +50,12 @@ final class ToStringHelper {
             }
             case 2 -> {
                 sb.append("{");
-                for (long i = 0L; i < shape.sizeX(); ++i) {
+                for (long i = 0L; i < shape.sizeI(); ++i) {
                     if (i > 0) {
                         sb.append(", ");
                     }
                     sb.append("{");
-                    for (long j = 0L; j < shape.sizeY() && --remainigElementsToPrint >= 0; ++j) {
+                    for (long j = 0L; j < shape.sizeJ() && --remainigElementsToPrint >= 0; ++j) {
                         if (j > 0) {
                             sb.append(", ");
                         }
@@ -70,17 +70,17 @@ final class ToStringHelper {
             }
             case 3 -> {
                 sb.append("{");
-                for (long i = 0L; i < shape.sizeX(); ++i) {
+                for (long i = 0L; i < shape.sizeI(); ++i) {
                     if (i > 0) {
                         sb.append(", ");
                     }
                     sb.append("{");
-                    for (long j = 0L; j < shape.sizeY(); ++j) {
+                    for (long j = 0L; j < shape.sizeJ(); ++j) {
                         if (j > 0) {
                             sb.append(", ");
                         }
                         sb.append("{");
-                        for (long k = 0L; k < shape.sizeZ() && --remainigElementsToPrint >= 0; ++k) {
+                        for (long k = 0L; k < shape.sizeK() && --remainigElementsToPrint >= 0; ++k) {
                             if (k > 0) {
                                 sb.append(", ");
                             }

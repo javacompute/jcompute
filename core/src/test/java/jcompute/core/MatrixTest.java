@@ -124,7 +124,7 @@ class MatrixTest {
             assertEquals(Shape.of(1024, 1024), c.shape());
 
             var result = c.toArray2D();
-            for(int i = 0; i < Math.toIntExact(c.shape().sizeX()); ++i) {
+            for(int i = 0; i < Math.toIntExact(c.shape().sizeI()); ++i) {
                 assertArrayEquals(matC2[i], matC[i], 1E-3f);
                 assertArrayEquals(matC2[i], result[i], 1E-3f);
             }

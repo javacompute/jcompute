@@ -173,6 +173,39 @@ public final class GraphKernel {
     }
 
     /**
+     * Returns the zero-based node indexes along a Hamiltonian cycle, in visiting order,
+     * or empty when the graph has no Hamiltonian cycle. A Hamiltonian cycle visits every
+     * node exactly once and returns to its start; the returned array does not repeat the
+     * start node, so its length equals the node count.
+     * <p>
+     * NP-complete in general; this is an exact backtracking search (see
+     * {@link HamiltonianCycleFinder}). Requires an undirected graph.
+     */
+    public Optional<int[]> findHamiltonianCycle() {
+        requireUndirected();
+        return Optional.ofNullable(new HamiltonianCycleFinder(this).findCycle());
+    }
+
+    /**
+     * Returns the zero-based node indexes along a Hamiltonian path, in visiting order,
+     * or empty when the graph has no Hamiltonian path. A Hamiltonian path visits every
+     * node exactly once; the returned array's length equals the node count.
+     * <p>
+     * NP-complete in general; this is an exact backtracking search (see
+     * {@link HamiltonianCycleFinder}). Requires an undirected graph.
+     */
+    public Optional<int[]> findHamiltonianPath() {
+        requireUndirected();
+        return Optional.ofNullable(new HamiltonianCycleFinder(this).findPath());
+    }
+
+    private void requireUndirected() {
+        if (!isUndirected()) {
+            throw new IllegalStateException("Hamiltonian cycle/path search requires an undirected graph");
+        }
+    }
+
+    /**
      * Returns a list of {@code int[]},
      * where each list entry contains the zero-based indexes of the nodes of a weakly connected component.
      */

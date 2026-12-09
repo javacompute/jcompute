@@ -36,13 +36,13 @@ public class MatrixMultiply {
                     .formatted(a.shape().dimensionCount()));
 
         final var inShape = a.shape();
-        final long n = inShape.sizeX();
+        final long n = inShape.sizeI();
         final var outShape = Shape.of(n, n);
         final var r = FloatArray.of(arena, outShape);
 
         for (long i = 0L; i < n; ++i) {
             for (long j = 0L; j < n; ++j) {
-                float element = a.dotProduct(inShape.gid2d(i, 0), b, inShape.gid2d(j, 0), inShape.sizeY());
+                float element = a.dotProduct(inShape.gid2d(i, 0), b, inShape.gid2d(j, 0), inShape.sizeJ());
                 r.put(outShape.gid2d(i, j), element);
             }
         }
@@ -51,8 +51,8 @@ public class MatrixMultiply {
     }
 
     public FloatArray multiply(final Arena arena, final FloatArray a, final FloatArray b) {
-        if(a.shape().sizeX() != b.shape().sizeY()
-                || b.shape().sizeX() != a.shape().sizeY())
+        if(a.shape().sizeI() != b.shape().sizeJ()
+                || b.shape().sizeI() != a.shape().sizeJ())
             throw new IllegalArgumentException("Shapes incompatible: %s <-> %s"
                     .formatted(a.shape(), b.shape()));
         if(a.shape().dimensionCount()!=2)
