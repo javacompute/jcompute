@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LongSummaryStatistics;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -42,8 +44,8 @@ import java.util.function.Consumer;
 public final class DisjointSetForest<T> {
 
     private final DisjointSetsCore core;
-    private final HashMap<T, Integer> indexByElement;
-    private final ArrayList<T> elements; // position in this list == element index
+    private final Map<T, Integer> indexByElement;
+    private final List<T> elements; // position in this list == element index
 
     public DisjointSetForest() {
         this(16);
@@ -79,9 +81,8 @@ public final class DisjointSetForest<T> {
      */
     public int add(final T element) {
         final Integer knownIndex = indexByElement.get(element);
-        if (knownIndex != null) {
+        if (knownIndex != null)
             return knownIndex;
-        }
         final int index = core.makeSet();
         indexByElement.put(element, index);
         elements.add(element);
@@ -159,6 +160,10 @@ public final class DisjointSetForest<T> {
         return core.elementCount();
     }
 
+    public boolean isEmpty() {
+        return size()==0;
+    }
+
     /**
      * Drops all unions: every element ends up in a set of its own.
      */
@@ -167,8 +172,9 @@ public final class DisjointSetForest<T> {
     }
 
     /**
-     * Visits the sets held, one {@code List} of members per set,
-     * in the order given by {@link DisjointSetsCore#forEachSet(Consumer)}.
+     * Visits the sets held, one {@code List} of members per set.
+     * Members are in the order they were first added; sets are visited in
+     * ascending order of their first-added member.
      */
     public void forEachSet(final Consumer<List<T>> setConsumer) {
         core.forEachSet(members -> {
@@ -178,6 +184,14 @@ public final class DisjointSetForest<T> {
             }
             setConsumer.accept(set);
         });
+    }
+
+    @Override
+    public String toString() {
+        final var stats = new LongSummaryStatistics();
+        forEachSet(list->stats.accept(list.size()));
+        return "DisjointSetForest[setCount = %d, minSize=%d, maxSize=%d, elementCount=%d]"
+                .formatted(stats.getCount(), stats.getMin(), stats.getMax(), stats.getSum());
     }
 
 }

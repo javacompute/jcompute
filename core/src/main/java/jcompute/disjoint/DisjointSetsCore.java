@@ -51,9 +51,8 @@ public final class DisjointSetsCore {
     }
 
     public DisjointSetsCore(final int initialCapacity) {
-        if (initialCapacity < 0) {
+        if (initialCapacity < 0)
             throw new IllegalArgumentException("initial capacity must be non-negative: " + initialCapacity);
-        }
         this.parent = new int[initialCapacity];
         this.setSize = new int[initialCapacity];
         this.elementCount = 0;
@@ -100,9 +99,8 @@ public final class DisjointSetsCore {
     public boolean union(final int a, final int b) {
         final int rootA = find(a);
         final int rootB = find(b);
-        if (rootA == rootB) {
+        if (rootA == rootB)
             return false;
-        }
         final int bigger;
         final int smaller;
         if (setSize[rootA] >= setSize[rootB]) {
@@ -162,8 +160,8 @@ public final class DisjointSetsCore {
 
     /**
      * Visits the sets held, one {@code int[]} of member indexes per set.
-     * Sets are visited in ascending order of their smallest member index,
-     * members within a set in ascending index order.
+     * Members within a set are in ascending index order, that is, in creation
+     * order; sets are visited in ascending order of their smallest member.
      * <p>
      * Partitions the elements: every index is visited exactly once, and the
      * visited arrays hold no indexes twice.
@@ -179,14 +177,19 @@ public final class DisjointSetsCore {
             next[i] = head[root];
             head[root] = i;
         }
-        for (int root = 0; root < count; root++) {
-            if (head[root] < 0) {
-                continue; // not a representative: this element belongs to an earlier set
+        // emit each set once, on visiting its smallest member: the representative
+        // itself need not be the smallest index, so it cannot drive the emission order
+        final boolean[] emitted = new boolean[count];
+        for (int element = 0; element < count; element++) {
+            final int root = find(element);
+            if (emitted[root]) {
+                continue;
             }
+            emitted[root] = true;
             final int[] members = new int[setSize[root]];
             int position = 0;
-            for (int element = head[root]; element >= 0; element = next[element]) {
-                members[position++] = element;
+            for (int member = head[root]; member >= 0; member = next[member]) {
+                members[position++] = member;
             }
             setConsumer.accept(members);
         }
@@ -201,9 +204,8 @@ public final class DisjointSetsCore {
     }
 
     private void assertBounds(final int element) {
-        if (element < 0 || element >= elementCount) {
+        if (element < 0 || element >= elementCount)
             throw new IndexOutOfBoundsException(element);
-        }
     }
 
 }

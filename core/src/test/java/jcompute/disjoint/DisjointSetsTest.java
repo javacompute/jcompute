@@ -131,6 +131,43 @@ class DisjointSetsTest {
     }
 
     @Test
+    void membersAreInCreationOrderAndSetsInOrderOfTheirFirstMember() {
+        var sets = new DisjointSetsCore();
+        for (int i = 0; i < 6; i++) {
+            sets.makeSet();
+        }
+        // union a later element into an earlier one: the representative of a merged
+        // set need not be its smallest member, so it must not drive the visit order
+        assertTrue(sets.union(4, 1));
+        assertEquals(4, sets.find(4)); // union by size: ties keep the first argument's root
+
+        var visited = new ArrayList<int[]>();
+        sets.forEachSet(visited::add);
+        assertEquals(5, visited.size());
+        assertArrayEquals(new int[] { 0 }, visited.get(0));
+        assertArrayEquals(new int[] { 1, 4 }, visited.get(1)); // smallest member first, members ascending
+        assertArrayEquals(new int[] { 2 }, visited.get(2));
+        assertArrayEquals(new int[] { 3 }, visited.get(3));
+        assertArrayEquals(new int[] { 5 }, visited.get(4));
+    }
+
+    @Test
+    void typedViewVisitsMembersInAddOrder() {
+        var sets = new DisjointSetForest<String>();
+        for (final String element : List.of("delta", "alpha", "charlie", "bravo")) {
+            sets.add(element);
+        }
+        sets.union("charlie", "alpha");
+
+        var visited = new ArrayList<List<String>>();
+        sets.forEachSet(visited::add);
+        assertEquals(3, visited.size());
+        assertEquals(List.of("delta"), visited.get(0));
+        assertEquals(List.of("alpha", "charlie"), visited.get(1)); // add order, not union order
+        assertEquals(List.of("bravo"), visited.get(2));
+    }
+
+    @Test
     void typedViewResolvesElementsToIndexes() {
         var sets = new DisjointSetForest<Item>();
         var alpha = new Item("alpha");
