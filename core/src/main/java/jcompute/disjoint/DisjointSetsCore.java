@@ -1,0 +1,209 @@
+/*
+ *  Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *        http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ */
+package jcompute.disjoint;
+
+import java.util.Arrays;
+import java.util.function.Consumer;
+
+/**
+ * Disjoint-set forest, aka union-find, over zero-based element indexes.
+ * Partitions its elements into disjoint sets, where each set is identified
+ * by one of its elements, its representative: two elements belong to the same
+ * set if and only if they share a representative.
+ * <p>
+ * Elements are referenced by their zero-based index, which is assigned when the
+ * element is created via {@link #makeSet()}; indexes are dense, so an element's
+ * index equals its creation order. Use {@link DisjointSetForest} for an element-typed
+ * view that resolves elements to indexes for you.
+ * <p>
+ * Operations are amortized near-constant: union by size plus path halving gives
+ * O(&alpha;(n)) per operation, where &alpha; is the inverse Ackermann function,
+ * which is at most 4 for any conceivable n.
+ * @implNote not thread-safe, in other words: should be used by a single thread only
+ */
+public final class DisjointSetsCore {
+
+    private static final int DEFAULT_CAPACITY = 16;
+
+    private int[] parent; // parent[index] == index identifies a set representative
+    private int[] setSize; // member count, meaningful at representatives only
+    private int elementCount; // number of elements held, that is, parent.length at most
+    private int setCount; // number of disjoint sets currently held
+
+    public DisjointSetsCore() {
+        this(DEFAULT_CAPACITY);
+    }
+
+    public DisjointSetsCore(final int initialCapacity) {
+        if (initialCapacity < 0) {
+            throw new IllegalArgumentException("initial capacity must be non-negative: " + initialCapacity);
+        }
+        this.parent = new int[initialCapacity];
+        this.setSize = new int[initialCapacity];
+        this.elementCount = 0;
+        this.setCount = 0;
+    }
+
+    /**
+     * Adds a new element to the structure, as a set of its own,
+     * and returns the element's zero-based index.
+     */
+    public int makeSet() {
+        if (elementCount == parent.length) {
+            grow();
+        }
+        final int index = elementCount++;
+        parent[index] = index;
+        setSize[index] = 1;
+        setCount++;
+        return index;
+    }
+
+    /**
+     * Returns the representative of the set that the given element belongs to,
+     * compressing the path walked along the way, so subsequent look-ups of
+     * elements on that path are cheaper.
+     */
+    public int find(final int element) {
+        assertBounds(element);
+        var current = element;
+        while (parent[current] != current) {
+            parent[current] = parent[parent[current]]; // path halving: skip every other node
+            current = parent[current];
+        }
+        return current;
+    }
+
+    /**
+     * Merges the sets containing the two given elements into one.
+     * The larger set keeps its representative, so the merged set's representative
+     * is either {@code find(a)} or {@code find(b)}: no guarantee which.
+     * @return {@code true} when two formerly distinct sets were merged,
+     * {@code false} when both elements already belonged to the same set
+     */
+    public boolean union(final int a, final int b) {
+        final int rootA = find(a);
+        final int rootB = find(b);
+        if (rootA == rootB) {
+            return false;
+        }
+        final int bigger;
+        final int smaller;
+        if (setSize[rootA] >= setSize[rootB]) {
+            bigger = rootA;
+            smaller = rootB;
+        } else {
+            bigger = rootB;
+            smaller = rootA;
+        }
+        parent[smaller] = bigger;
+        setSize[bigger] += setSize[smaller];
+        setCount--;
+        return true;
+    }
+
+    /**
+     * Tests whether the two given elements belong to the same set.
+     */
+    public boolean inSameSet(final int a, final int b) {
+        return find(a) == find(b);
+    }
+
+    /**
+     * Returns the number of elements in the set that the given element belongs to.
+     */
+    public int setSize(final int element) {
+        assertBounds(element);
+        return setSize[find(element)];
+    }
+
+    /**
+     * Number of disjoint sets currently held: starts at zero, grows with
+     * {@link #makeSet()}, shrinks with {@link #union(int, int)}, and is never
+     * below one once at least one element has been added.
+     */
+    public int setCount() {
+        return setCount;
+    }
+
+    /**
+     * Number of elements held, that is, the largest element index plus one.
+     */
+    public int elementCount() {
+        return elementCount;
+    }
+
+    /**
+     * Drops all unions: every element ends up in a set of its own.
+     */
+    public void reset() {
+        for (int i = 0; i < elementCount; i++) {
+            parent[i] = i;
+            setSize[i] = 1;
+        }
+        setCount = elementCount;
+    }
+
+    /**
+     * Visits the sets held, one {@code int[]} of member indexes per set.
+     * Sets are visited in ascending order of their smallest member index,
+     * members within a set in ascending index order.
+     * <p>
+     * Partitions the elements: every index is visited exactly once, and the
+     * visited arrays hold no indexes twice.
+     */
+    public void forEachSet(final Consumer<int[]> setConsumer) {
+        final int count = elementCount;
+        // link elements into per-set chains, indexed by element: no hashing involved
+        final int[] head = new int[count];
+        final int[] next = new int[count];
+        Arrays.fill(head, -1);
+        for (int i = count - 1; i >= 0; i--) {
+            final int root = find(i);
+            next[i] = head[root];
+            head[root] = i;
+        }
+        for (int root = 0; root < count; root++) {
+            if (head[root] < 0) {
+                continue; // not a representative: this element belongs to an earlier set
+            }
+            final int[] members = new int[setSize[root]];
+            int position = 0;
+            for (int element = head[root]; element >= 0; element = next[element]) {
+                members[position++] = element;
+            }
+            setConsumer.accept(members);
+        }
+    }
+
+    // -- HELPER
+
+    private void grow() {
+        final int newCapacity = parent.length == 0 ? 1 : parent.length * 2;
+        parent = Arrays.copyOf(parent, newCapacity);
+        setSize = Arrays.copyOf(setSize, newCapacity);
+    }
+
+    private void assertBounds(final int element) {
+        if (element < 0 || element >= elementCount) {
+            throw new IndexOutOfBoundsException(element);
+        }
+    }
+
+}

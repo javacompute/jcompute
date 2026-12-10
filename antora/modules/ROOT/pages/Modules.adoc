@@ -10,6 +10,7 @@ _JCompute_ modules and sub-modules.
 * Modules
 ** Core
 *** combinatorics
+*** disjoint
 *** geometry
 *** graph
 *** util

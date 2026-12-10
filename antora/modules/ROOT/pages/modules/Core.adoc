@@ -12,6 +12,9 @@
 | jcompute.combinatorics
 | Iterates combinatorial search spaces without materializing them: Cartesian product index spaces (`product.IndexSpace0..8`, `IndexSpaceN`, `IndexSpaceComposite`, `Integrators`) and combinations (`Combinations`, `CombinationSpace`). Consumers receive indices via `MultiIntConsumer` (`jcompute.util.function`).
 
+| jcompute.disjoint
+| Disjoint-set forest (union-find): {@code DisjointSetsCore} partitions zero-based element indexes into disjoint sets, using union by size and path halving for near-constant amortized look-ups; {@code DisjointSetForest<T>} is the element-typed view that resolves elements to indexes, mirroring the {@code Graph}/{@code GraphCore} split.
+
 | jcompute.geometry
 | Coordinate helpers: `Cartesian2`, `Cartesian3`, `Polar2`, `Polar3`.
 
