@@ -19,7 +19,13 @@
 package jcompute.disjoint;
 
 import java.util.Arrays;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+import java.util.Spliterator;
+import java.util.Spliterators;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
  * Disjoint-set forest, aka union-find, over zero-based element indexes.
@@ -167,35 +173,87 @@ public final class DisjointSetsCore {
      * visited arrays hold no indexes twice.
      */
     public void forEachSet(final Consumer<int[]> setConsumer) {
-        final int count = elementCount;
-        // link elements into per-set chains, indexed by element: no hashing involved
-        final int[] head = new int[count];
-        final int[] next = new int[count];
-        Arrays.fill(head, -1);
-        for (int i = count - 1; i >= 0; i--) {
-            final int root = find(i);
-            next[i] = head[root];
-            head[root] = i;
+        final var sets = new SetIterator();
+        while (sets.hasNext()) {
+            setConsumer.accept(sets.next());
         }
-        // emit each set once, on visiting its smallest member: the representative
-        // itself need not be the smallest index, so it cannot drive the emission order
-        final boolean[] emitted = new boolean[count];
-        for (int element = 0; element < count; element++) {
-            final int root = find(element);
-            if (emitted[root]) {
-                continue;
+    }
+
+    /**
+     * Returns a sequential stream over the sets held, one {@code int[]} of member
+     * indexes per set, in the order given by {@link #forEachSet(Consumer)}.
+     * <p>
+     * Sets are handed out one at a time, so no list of all sets is ever built;
+     * the chains linking elements to their set are, however, built when this
+     * method is called, which is the {@code O(n)} part.
+     * @apiNote the stream reads the structure as it is consumed: consuming it
+     * only once, and before any further {@link #union(int, int)} or
+     * {@link #reset()}, is part of the contract
+     */
+    public Stream<int[]> streamSets() {
+        return StreamSupport.stream(
+                Spliterators.spliteratorUnknownSize(new SetIterator(), Spliterator.ORDERED),
+                false);
+    }
+
+    // -- HELPER
+
+    /**
+     * Walks the sets in order of their smallest member: elements are scanned in
+     * index order and each set is handed out on first sight of any of its members.
+     * The representative cannot drive that order, since union by size may well
+     * leave a non-minimal index as the representative of a merged set.
+     */
+    private final class SetIterator implements Iterator<int[]> {
+
+        private final int count;
+        private final int[] head; // head[root]: first member of that set, -1 when none
+        private final int[] next; // next[member]: next member of the same set, -1 when none
+        private final boolean[] emitted; // per root: whether that set was handed out already
+        private int cursor; // index of the element yet to be tested for set membership
+
+        private SetIterator() {
+            this.count = elementCount;
+            this.emitted = new boolean[count];
+            this.head = new int[count];
+            this.next = new int[count];
+            Arrays.fill(head, -1);
+            // link elements into per-set chains, indexed by element: no hashing involved
+            for (int i = count - 1; i >= 0; i--) {
+                final int root = find(i);
+                next[i] = head[root];
+                head[root] = i;
             }
+        }
+
+        @Override
+        public boolean hasNext() {
+            while (cursor < count) {
+                if (!emitted[find(cursor)]) {
+                    return true;
+                }
+                cursor++;
+            }
+            return false;
+        }
+
+        @Override
+        public int[] next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+            final int root = find(cursor);
             emitted[root] = true;
+            cursor++;
             final int[] members = new int[setSize[root]];
             int position = 0;
             for (int member = head[root]; member >= 0; member = next[member]) {
                 members[position++] = member;
             }
-            setConsumer.accept(members);
+            return members;
         }
-    }
 
-    // -- HELPER
+    }
 
     private void grow() {
         final int newCapacity = parent.length == 0 ? 1 : parent.length * 2;

@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.LongSummaryStatistics;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * Element-typed view on a disjoint-set forest ({@link DisjointSetsCore}):
@@ -177,13 +178,30 @@ public final class DisjointSetForest<T> {
      * ascending order of their first-added member.
      */
     public void forEachSet(final Consumer<List<T>> setConsumer) {
-        core.forEachSet(members -> {
-            final var set = new ArrayList<T>(members.length);
-            for (final int member : members) {
-                set.add(elements.get(member));
-            }
-            setConsumer.accept(set);
-        });
+        core.forEachSet(members -> setConsumer.accept(toMemberList(members)));
+    }
+
+    /**
+     * Returns a stream over the sets held, one {@code List} of members per set,
+     * in the order given by {@link #forEachSet(Consumer)}: members are in the
+     * order they were first added, sets in ascending order of their first-added
+     * member.
+     * @apiNote the stream reads the structure as it is consumed: consuming it
+     * only once, and before any further {@link #union(Object, Object)} or
+     * {@link #reset()}, is part of the contract
+     */
+    public Stream<List<T>> streamSets() {
+        return core.streamSets().map(this::toMemberList);
+    }
+
+    // -- HELPER
+
+    private List<T> toMemberList(final int[] members) {
+        final var set = new ArrayList<T>(members.length);
+        for (final int member : members) {
+            set.add(elements.get(member));
+        }
+        return set;
     }
 
     @Override

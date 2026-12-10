@@ -131,6 +131,58 @@ class DisjointSetsTest {
     }
 
     @Test
+    void streamSetsVisitsTheSameSetsInSameOrderAsForEachSet() {
+        var sets = new DisjointSetsCore();
+        for (int i = 0; i < 6; i++) {
+            sets.makeSet();
+        }
+        sets.union(4, 1);
+        sets.union(0, 5);
+
+        var viaStream = sets.streamSets().toList();
+        var viaForEach = new ArrayList<int[]>();
+        sets.forEachSet(viaForEach::add);
+        assertEquals(viaForEach.size(), viaStream.size());
+        for (int i = 0; i < viaStream.size(); i++) {
+            assertArrayEquals(viaForEach.get(i), viaStream.get(i));
+        }
+        assertEquals(4, viaStream.size()); // 6 elements, 2 successful unions
+    }
+
+    @Test
+    void streamSetsOfEmptyStructureIsEmpty() {
+        assertEquals(0, new DisjointSetsCore().streamSets().count());
+    }
+
+    @Test
+    void streamSetsCoversEveryElementExactlyOnce() {
+        final int elementCount = 500;
+        final var random = new Random(7);
+        final var sets = new DisjointSetsCore();
+        for (int i = 0; i < elementCount; i++) {
+            sets.makeSet();
+        }
+        for (int i = 0; i < 1_000; i++) {
+            sets.union(random.nextInt(elementCount), random.nextInt(elementCount));
+        }
+
+        final var seen = new boolean[elementCount];
+        final var sizes = sets.streamSets()
+                .mapToInt(members -> {
+                    for (final int member : members) {
+                        assertFalse(seen[member], "element visited twice: " + member);
+                        seen[member] = true;
+                    }
+                    return members.length;
+                })
+                .sum();
+        assertEquals(elementCount, sizes);
+        for (final boolean wasSeen : seen) {
+            assertTrue(wasSeen);
+        }
+    }
+
+    @Test
     void membersAreInCreationOrderAndSetsInOrderOfTheirFirstMember() {
         var sets = new DisjointSetsCore();
         for (int i = 0; i < 6; i++) {
@@ -149,6 +201,23 @@ class DisjointSetsTest {
         assertArrayEquals(new int[] { 2 }, visited.get(2));
         assertArrayEquals(new int[] { 3 }, visited.get(3));
         assertArrayEquals(new int[] { 5 }, visited.get(4));
+    }
+
+    @Test
+    void typedViewStreamsSetsInAddOrder() {
+        assertEquals(0, new DisjointSetForest<String>().streamSets().count());
+
+        var sets = new DisjointSetForest<String>();
+        for (final String element : List.of("delta", "alpha", "charlie", "bravo")) {
+            sets.add(element);
+        }
+        sets.union("charlie", "alpha");
+        assertEquals(
+                List.of(List.of("delta"), List.of("alpha", "charlie"), List.of("bravo")),
+                sets.streamSets().toList());
+        // streaming and visiting agree, and repeated calls see the same partition
+        assertEquals(3, sets.streamSets().count());
+        assertEquals(sets.size(), sets.streamSets().mapToInt(List::size).sum());
     }
 
     @Test
