@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jcompute.graph.GraphBuilder;
-import jcompute.graph.GraphKernel;
+import jcompute.graph.GraphCore;
 
 class GraphTest {
 
@@ -52,7 +52,7 @@ class GraphTest {
         builder.addEdge(0, 1); // duplicate edge: builder counts it, kernel de-duplicates
         assertEquals(5, builder.edgeCount());
 
-        var kernel = builder.build().kernel();
+        var kernel = builder.build().core();
         assertEquals(4, kernel.nodeCount());
         // undirected: each edge reflected in both adjacency lists
         assertEquals(8, kernel.edgeCount());
@@ -61,7 +61,7 @@ class GraphTest {
 
     @Test
     void directedKernel() {
-        var kernel = new GraphKernel(3, GraphKernel.GraphCharacteristic.directed());
+        var kernel = new GraphCore(3, GraphCore.GraphCharacteristic.directed());
         kernel.addEdge(0, 1);
         assertEquals(1, kernel.edgeCount());
         assertEquals(0, kernel.neighborCount(1));
@@ -75,7 +75,7 @@ class GraphTest {
 
     @Test
     void forAdjacency() {
-        var kernel = GraphKernel.forAdjacency(
+        var kernel = GraphCore.forAdjacency(
                 List.of(1, 2, 3, 4),
                 (a, b) -> Math.abs(a - b) == 1);
         // chain 1-2-3-4, each edge in both directions; includes out-edges of the last node
@@ -86,7 +86,7 @@ class GraphTest {
 
     @Test
     void shortestPath() {
-        var kernel = new GraphKernel(4, GraphKernel.GraphCharacteristic.directed());
+        var kernel = new GraphCore(4, GraphCore.GraphCharacteristic.directed());
         kernel.addEdge(0, 1);
         kernel.addEdge(1, 2);
         kernel.addEdge(2, 3);
@@ -105,7 +105,7 @@ class GraphTest {
         // 4x4 grid, nodes indexed row-major
         final int side = 4;
         final int nodeCount = side * side;
-        var kernel = new GraphKernel(nodeCount, GraphKernel.GraphCharacteristic.undirected());
+        var kernel = new GraphCore(nodeCount, GraphCore.GraphCharacteristic.undirected());
         for (int r = 0; r < side; r++) {
             for (int c = 0; c < side; c++) {
                 final int node = r * side + c;
@@ -130,7 +130,7 @@ class GraphTest {
         assertEquals(6, kernel.bidirectionalShortestPathEdgeCount(0, 15, 6)); // cap equals path length
         assertEquals(-1, kernel.bidirectionalShortestPathEdgeCount(0, 15, 5)); // cap below path length
 
-        var directed = new GraphKernel(4, GraphKernel.GraphCharacteristic.directed());
+        var directed = new GraphCore(4, GraphCore.GraphCharacteristic.directed());
         directed.addEdge(0, 1);
         directed.addEdge(1, 2);
         directed.addEdge(2, 3);
@@ -140,7 +140,7 @@ class GraphTest {
 
     @Test
     void shortestPathNodeIndexes() {
-        var kernel = new GraphKernel(4, GraphKernel.GraphCharacteristic.directed());
+        var kernel = new GraphCore(4, GraphCore.GraphCharacteristic.directed());
         kernel.addEdge(0, 1);
         kernel.addEdge(1, 2);
         kernel.addEdge(2, 3);
@@ -168,7 +168,7 @@ class GraphTest {
 
     @Test
     void weaklyConnectedComponents() {
-        var kernel = new GraphKernel(5, GraphKernel.GraphCharacteristic.directed());
+        var kernel = new GraphCore(5, GraphCore.GraphCharacteristic.directed());
         kernel.addEdge(0, 1);
         kernel.addEdge(1, 2);
         kernel.addEdge(3, 4);
@@ -181,7 +181,7 @@ class GraphTest {
 
     @Test
     void subGraph() {
-        var kernel = new GraphKernel(4, GraphKernel.GraphCharacteristic.undirected());
+        var kernel = new GraphCore(4, GraphCore.GraphCharacteristic.undirected());
         kernel.addEdge(0, 1);
         kernel.addEdge(1, 2);
         kernel.addEdge(2, 3);
@@ -194,7 +194,7 @@ class GraphTest {
     @Test
     void hamiltonianCycle() {
         // 4-cycle: 0-1-2-3-0
-        var cycle = new GraphKernel(4, GraphKernel.GraphCharacteristic.undirected());
+        var cycle = new GraphCore(4, GraphCore.GraphCharacteristic.undirected());
         cycle.addEdge(0, 1);
         cycle.addEdge(1, 2);
         cycle.addEdge(2, 3);
@@ -212,13 +212,13 @@ class GraphTest {
         assertIsHamiltonianCycle(grid2x3, grid2x3.findHamiltonianCycle().orElseThrow());
 
         // a graph with a degree-1 node has no cycle
-        var withLeaf = new GraphKernel(3, GraphKernel.GraphCharacteristic.undirected());
+        var withLeaf = new GraphCore(3, GraphCore.GraphCharacteristic.undirected());
         withLeaf.addEdge(0, 1);
         withLeaf.addEdge(1, 2);
         assertTrue(withLeaf.findHamiltonianCycle().isEmpty());
 
         // directed graphs are rejected
-        var directed = new GraphKernel(4, GraphKernel.GraphCharacteristic.directed());
+        var directed = new GraphCore(4, GraphCore.GraphCharacteristic.directed());
         directed.addEdge(0, 1);
         directed.addEdge(1, 2);
         directed.addEdge(2, 3);
@@ -229,7 +229,7 @@ class GraphTest {
     @Test
     void hamiltonianPath() {
         // path graph 0-1-2-3
-        var path = new GraphKernel(4, GraphKernel.GraphCharacteristic.undirected());
+        var path = new GraphCore(4, GraphCore.GraphCharacteristic.undirected());
         path.addEdge(0, 1);
         path.addEdge(1, 2);
         path.addEdge(2, 3);
@@ -241,7 +241,7 @@ class GraphTest {
         assertTrue(isHamiltonianPath(grid, grid.findHamiltonianPath().orElseThrow()));
 
         // two disjoint triangles: no Hamiltonian path spans both
-        var disconnected = new GraphKernel(6, GraphKernel.GraphCharacteristic.undirected());
+        var disconnected = new GraphCore(6, GraphCore.GraphCharacteristic.undirected());
         disconnected.addEdge(0, 1);
         disconnected.addEdge(1, 2);
         disconnected.addEdge(2, 0);
@@ -251,8 +251,8 @@ class GraphTest {
         assertTrue(disconnected.findHamiltonianPath().isEmpty());
     }
 
-    private static GraphKernel gridKernel(final int rows, final int columns) {
-        var kernel = new GraphKernel(rows * columns, GraphKernel.GraphCharacteristic.undirected());
+    private static GraphCore gridKernel(final int rows, final int columns) {
+        var kernel = new GraphCore(rows * columns, GraphCore.GraphCharacteristic.undirected());
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < columns; c++) {
                 final int node = r * columns + c;
@@ -267,7 +267,7 @@ class GraphTest {
         return kernel;
     }
 
-    private static void assertIsHamiltonianCycle(final GraphKernel kernel, final int[] order) {
+    private static void assertIsHamiltonianCycle(final GraphCore kernel, final int[] order) {
         assertEquals(kernel.nodeCount(), order.length);
         var seen = new boolean[kernel.nodeCount()];
         for (int i = 0; i < order.length; i++) {
@@ -280,7 +280,7 @@ class GraphTest {
         }
     }
 
-    private static boolean isHamiltonianPath(final GraphKernel kernel, final int[] order) {
+    private static boolean isHamiltonianPath(final GraphCore kernel, final int[] order) {
         assertEquals(kernel.nodeCount(), order.length);
         var seen = new boolean[kernel.nodeCount()];
         for (int i = 0; i < order.length; i++) {
@@ -318,7 +318,7 @@ class GraphTest {
 
         // duplicate nodes are rejected: the record guards its index-mirror invariant
         assertThrows(IllegalArgumentException.class, () -> new Graph<>(
-                new GraphKernel(2, GraphKernel.GraphCharacteristic.directed()),
+                new GraphCore(2, GraphCore.GraphCharacteristic.directed()),
                 List.of(1, 1),
                 Map.of(),
                 Map.of(1, 0)));
@@ -326,8 +326,8 @@ class GraphTest {
         assertThrows(IllegalArgumentException.class, () -> graph.map(i -> 0));
 
         var filtered = graph.filter(i -> i % 2 == 0);
-        assertEquals(2, filtered.kernel().nodeCount());
-        assertEquals(2, filtered.kernel().edgeCount());
+        assertEquals(2, filtered.core().nodeCount());
+        assertEquals(2, filtered.core().edgeCount());
         assertEquals(Optional.of("diag"), filtered.getEdgeAttribute(0, 1)); // edge preserved, repacked
 
         var mapped = graph.map(i -> "n" + i);
@@ -337,7 +337,7 @@ class GraphTest {
         var sorted = graph.sorted(Comparator.reverseOrder());
         assertEquals(List.of(3, 2, 1, 0), sorted.nodes());
         assertEquals(Optional.of(2), sorted.nodeIndex(1)); // index follows the sorted position
-        assertEquals(graph.kernel().edgeCount(), sorted.kernel().edgeCount());
+        assertEquals(graph.core().edgeCount(), sorted.core().edgeCount());
 
         var visited = new ArrayList<Integer>();
         graph.visitNeighbors(0, visited::add);

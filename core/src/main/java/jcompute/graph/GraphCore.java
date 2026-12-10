@@ -38,7 +38,7 @@ import lombok.experimental.Accessors;
  * Graph kernel: nodes are referenced by zero-based indexes into an external node list;
  * the kernel reflects the edges by its adjacency list. No multi-edge support.
  */
-public final class GraphKernel {
+public final class GraphCore {
 
     public enum GraphCharacteristic {
 
@@ -62,7 +62,7 @@ public final class GraphKernel {
 
     private final List<IntList> adjacencyList;
 
-    public GraphKernel(
+    public GraphCore(
             final int nodeCount,
             final EnumSet<GraphCharacteristic> characteristics) {
         this.characteristics = EnumSet.noneOf(GraphCharacteristic.class);
@@ -78,9 +78,9 @@ public final class GraphKernel {
      * Builds a directed kernel from a node list, using the given adjacency predicate.
      * The predicate is tested in both directions for each pair of nodes.
      */
-    public static <T> GraphKernel forAdjacency(final List<T> nodes, final BiPredicate<T, T> adjacency) {
+    public static <T> GraphCore forAdjacency(final List<T> nodes, final BiPredicate<T, T> adjacency) {
         final int n = nodes.size();
-        final var kernel = new GraphKernel(n, GraphCharacteristic.directed());
+        final var kernel = new GraphCore(n, GraphCharacteristic.directed());
         for (int i = 0; i < n; i++) {
             final var a = nodes.get(i);
             for (int j = i; j < n; j++) {
@@ -126,8 +126,8 @@ public final class GraphKernel {
         return adjacencyList.get(nodeIndex).stream();
     }
 
-    public GraphKernel copy() {
-        var copy = new GraphKernel(nodeCount, characteristics);
+    public GraphCore copy() {
+        var copy = new GraphCore(nodeCount, characteristics);
         for (int u = 0; u < nodeCount; u++) {
             var neighbors = adjacencyList.get(u);
             for (int i = 0; i < neighbors.size(); i++) {
@@ -137,11 +137,11 @@ public final class GraphKernel {
         return copy;
     }
 
-    public GraphKernel toUndirected() {
+    public GraphCore toUndirected() {
         var undirectedCharacteristics = EnumSet.noneOf(GraphCharacteristic.class);
         undirectedCharacteristics.addAll(characteristics);
         undirectedCharacteristics.add(GraphCharacteristic.UNDIRECTED);
-        var copy = new GraphKernel(nodeCount, undirectedCharacteristics);
+        var copy = new GraphCore(nodeCount, undirectedCharacteristics);
         for (int u = 0; u < nodeCount; u++) {
             var neighbors = adjacencyList.get(u);
             for (int i = 0; i < neighbors.size(); i++) {
@@ -155,10 +155,10 @@ public final class GraphKernel {
      * Returns a sub-graph comprised only of nodes as picked per (zero-based) indexes {@code int[]}.
      * @apiNote assumes nodeIndexes are unique and valid
      */
-    public GraphKernel subGraph(final @Nullable int[] nodeIndexes) {
+    public GraphCore subGraph(final @Nullable int[] nodeIndexes) {
         var pickedSubset = new IntList(nodeIndexes);
         final int subsize = pickedSubset.size();
-        var sub = new GraphKernel(subsize, characteristics);
+        var sub = new GraphCore(subsize, characteristics);
         for (int i = 0; i < subsize; i++) {
             final int nodeIndex = nodeIndexes[i];
             var neighbors = adjacencyList.get(nodeIndex);
@@ -435,7 +435,7 @@ public final class GraphKernel {
 
     private static final class WeaklyConnectedNodesFinder {
 
-        List<IntList> find(final GraphKernel undirectedGraph) {
+        List<IntList> find(final GraphCore undirectedGraph) {
             var connectedComponents = new ArrayList<IntList>();
             final var isVisited = new boolean[undirectedGraph.nodeCount()];
             for (int i = 0; i < undirectedGraph.nodeCount(); i++) {
@@ -453,7 +453,7 @@ public final class GraphKernel {
                 final int src,
                 final boolean[] isVisited,
                 final IntList component,
-                final GraphKernel undirectedGraph) {
+                final GraphCore undirectedGraph) {
             isVisited[src] = true;
             component.add(src);
             var neighbors = undirectedGraph.adjacencyList.get(src);

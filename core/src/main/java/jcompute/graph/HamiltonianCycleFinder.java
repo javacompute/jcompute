@@ -21,7 +21,7 @@ package jcompute.graph;
 import java.util.Arrays;
 
 /**
- * Finds Hamiltonian cycle and path in an undirected {@link GraphKernel}
+ * Finds Hamiltonian cycle and path in an undirected {@link GraphCore}
  * via depth-first backtracking with pruning.
  * <p>
  * The Hamiltonian cycle/path problem is NP-complete in general (see
@@ -49,12 +49,19 @@ final class HamiltonianCycleFinder {
     private final int[] path;
     private final int[] listHead; // next unvisited node after this one, -1 when none
     private final int[] listPrev; // previous unvisited node before this one, -1 when none
+    private final int[] remainingDegree; // count of still-unvisited neighbors, per node
+    private final int[] scratch; // reusable buffer for candidate collection
+    private final boolean[] seen; // reusable buffer for the connectivity scan
+    private final int[] stack; // reusable buffer for the connectivity scan
     private int unvisitedHead;
     private int unvisitedTail;
     private int unvisitedCount;
     private int pathDepth; // number of nodes currently committed in path[0..pathDepth)
+    static final boolean SKIP_CONN = Boolean.getBoolean("ham.skipconn");
+    static final boolean TRACE = Boolean.getBoolean("ham.trace");
+    static long nodes = 0;
 
-    HamiltonianCycleFinder(final GraphKernel kernel) {
+    HamiltonianCycleFinder(final GraphCore kernel) {
         this.nodeCount = kernel.nodeCount();
         this.adjacency = new int[nodeCount][];
         for (int i = 0; i < nodeCount; i++) {
@@ -64,6 +71,10 @@ final class HamiltonianCycleFinder {
         this.path = new int[nodeCount];
         this.listHead = new int[nodeCount];
         this.listPrev = new int[nodeCount];
+        this.remainingDegree = new int[nodeCount];
+        this.scratch = new int[nodeCount];
+        this.seen = new boolean[nodeCount];
+        this.stack = new int[nodeCount];
     }
 
     /**
@@ -130,6 +141,9 @@ final class HamiltonianCycleFinder {
 
     private void resetSearch() {
         Arrays.fill(used, false);
+        for (int i = 0; i < nodeCount; i++) {
+            remainingDegree[i] = adjacency[i].length;
+        }
         buildUnvisitedList();
         unvisitedCount = nodeCount;
         pathDepth = 0;
@@ -149,30 +163,31 @@ final class HamiltonianCycleFinder {
      * @param closing {@code true} when the final node must also connect back to the start (cycle)
      */
     private boolean extendPath(final int current, final boolean closing) {
+        if (TRACE) nodes++;
         if (unvisitedCount == 0) {
             return !closing || connectsBackToStart(current);
         }
 
-        // order candidates by fewest remaining unvisited neighbors (Warnsdorff), ties by index
-        final var candidates = new int[unvisitedCount];
+        // collect unvisited neighbors of current into the reusable scratch buffer
         var candidateCount = 0;
         final var neighbors = adjacency[current];
         for (int i = 0; i < neighbors.length; i++) {
             final int neighbor = neighbors[i];
             if (!used[neighbor]) {
-                candidates[candidateCount++] = neighbor;
+                scratch[candidateCount++] = neighbor;
             }
         }
         if (candidateCount == 0) {
             return false;
         }
-        Arrays.sort(candidates, 0, candidateCount);
+        // Warnsdorff: try the candidate with the fewest onward moves first (ties broken by index)
+        insertionSortByRemainingDegree(scratch, candidateCount);
 
         for (int c = 0; c < candidateCount; c++) {
-            final int next = candidates[c];
+            final int next = scratch[c];
             // prune: after moving to next, the remaining unvisited nodes must stay reachable in one piece
             commit(next);
-            if (unvisitedCount == 0 || isRemainingConnected(next)) {
+            if (unvisitedCount == 0 || SKIP_CONN || isRemainingConnected(next)) {
                 if (extendPath(next, closing)) {
                     return true;
                 }
@@ -181,6 +196,21 @@ final class HamiltonianCycleFinder {
             pathDepth--;
         }
         return false;
+    }
+
+    /** sorts the first {@code count} entries of {@code buffer} by remaining degree, ties by node index */
+    private void insertionSortByRemainingDegree(final int[] buffer, final int count) {
+        for (int i = 1; i < count; i++) {
+            final int value = buffer[i];
+            final int degree = remainingDegree[value];
+            int j = i - 1;
+            while (j >= 0 && (remainingDegree[buffer[j]] > degree
+                    || (remainingDegree[buffer[j]] == degree && buffer[j] > value))) {
+                buffer[j + 1] = buffer[j];
+                j--;
+            }
+            buffer[j + 1] = value;
+        }
     }
 
     private boolean connectsBackToStart(final int current) {
@@ -211,6 +241,11 @@ final class HamiltonianCycleFinder {
     private void takeUnvisited(final int node) {
         used[node] = true;
         unvisitedCount--;
+        // a neighbor's onward-move count drops when this node becomes used
+        final var neighbors = adjacency[node];
+        for (int i = 0; i < neighbors.length; i++) {
+            remainingDegree[neighbors[i]]--;
+        }
         final int prev = listPrev[node];
         final int next = listHead[node];
         if (prev >= 0) {
@@ -230,6 +265,10 @@ final class HamiltonianCycleFinder {
     private void giveBackUnvisited(final int node) {
         used[node] = false;
         unvisitedCount++;
+        final var neighbors = adjacency[node];
+        for (int i = 0; i < neighbors.length; i++) {
+            remainingDegree[neighbors[i]]++;
+        }
         listPrev[node] = unvisitedTail;
         listHead[node] = -1;
         if (unvisitedTail >= 0) {
@@ -250,8 +289,7 @@ final class HamiltonianCycleFinder {
         if (unvisitedCount <= 1) {
             return true;
         }
-        final var seen = new boolean[nodeCount];
-        final var stack = new int[nodeCount];
+        Arrays.fill(seen, false);
         var top = 0;
         var visited = 0;
         // seed from the unvisited neighbors of start; start itself is used and not counted

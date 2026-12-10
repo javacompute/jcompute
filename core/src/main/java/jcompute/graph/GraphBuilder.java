@@ -37,7 +37,7 @@ public class GraphBuilder<T> {
 
     @SuppressWarnings("unused")
     private final Class<T> nodeType;
-    private final EnumSet<GraphKernel.GraphCharacteristic> characteristics;
+    private final EnumSet<GraphCore.GraphCharacteristic> characteristics;
     private final boolean isUndirected;
     private final Map<T, Integer> indexByNode = new HashMap<>();
     private final List<T> nodeList = new ArrayList<>();
@@ -49,18 +49,18 @@ public class GraphBuilder<T> {
 
     GraphBuilder(
             final @Nullable Class<T> nodeType,
-            final EnumSet<GraphKernel.GraphCharacteristic> characteristics) {
+            final EnumSet<GraphCore.GraphCharacteristic> characteristics) {
         this.nodeType = nodeType;
         this.characteristics = characteristics;
-        this.isUndirected = characteristics.contains(GraphKernel.GraphCharacteristic.UNDIRECTED);
+        this.isUndirected = characteristics.contains(GraphCore.GraphCharacteristic.UNDIRECTED);
     }
 
     public static <T> GraphBuilder<T> directed(final Class<T> nodeType) {
-        return new GraphBuilder<>(nodeType, GraphKernel.GraphCharacteristic.directed());
+        return new GraphBuilder<>(nodeType, GraphCore.GraphCharacteristic.directed());
     }
 
     public static <T> GraphBuilder<T> undirected(final Class<T> nodeType) {
-        return new GraphBuilder<>(nodeType, GraphKernel.GraphCharacteristic.undirected());
+        return new GraphBuilder<>(nodeType, GraphCore.GraphCharacteristic.undirected());
     }
 
     /**
@@ -134,7 +134,7 @@ public class GraphBuilder<T> {
     }
 
     public Graph<T> build() {
-        var kernel = new GraphKernel(nodeList.size(), characteristics);
+        var kernel = new GraphCore(nodeList.size(), characteristics);
         final int edgeCount = edgeCount();
         for (int edgeIndex = 0; edgeIndex < edgeCount; edgeIndex++) {
             kernel.addEdge(fromNode.get(edgeIndex), toNode.get(edgeIndex));

@@ -34,12 +34,12 @@ import jcompute.util.primitive.LongUtils;
 
 /**
  * Represents a graph, that is, nodes and edges between nodes,
- * as reflected by the {@code Graph}'s kernel ({@link GraphKernel}).
+ * as reflected by the {@code Graph}'s core ({@link GraphCore}).
  *
  * @param <T> graph's node type
  */
 public record Graph<T>(
-        GraphKernel kernel,
+        GraphCore core,
         List<T> nodes,
         Map<Long, Object> edgeAttributeByPackedEdgeIndex,
         Map<T, Integer> indexByNode) {
@@ -47,17 +47,15 @@ public record Graph<T>(
     public Graph {
         // guards the invariant: the node list holds no duplicates (per equals)
         // and indexByNode mirrors it exactly, i.e. indexByNode.get(nodes.get(i)) == i
-        if (indexByNode.size() != nodes.size()) {
+        if (indexByNode.size() != nodes.size())
             throw new IllegalArgumentException(
                     "indexByNode does not mirror the node list: "
                             + indexByNode.size() + " indexes for " + nodes.size() + " nodes");
-        }
         for (int i = 0; i < nodes.size(); i++) {
             final Integer index = indexByNode.get(nodes.get(i));
-            if (index == null || index != i) {
+            if (index == null || index != i)
                 throw new IllegalArgumentException(
                         "node at index " + i + " is missing from, or misplaced in, indexByNode");
-            }
         }
     }
 
@@ -81,10 +79,9 @@ public record Graph<T>(
 
     public void visitNeighbors(final int nodeIndex,
             final @Nullable Consumer<T> nodeVisitor) {
-        if (nodeVisitor == null) {
+        if (nodeVisitor == null)
             return;
-        }
-        kernel()
+        core()
                 .streamNeighbors(nodeIndex)
                 .forEach(neighborIndex ->
                     nodeVisitor.accept(nodes.get(neighborIndex)));
@@ -93,10 +90,9 @@ public record Graph<T>(
     public void visitNeighbors(final int nodeIndex,
             final @Nullable EdgeFilter edgeFilter,
             final @Nullable Consumer<T> nodeVisitor) {
-        if (nodeVisitor == null) {
+        if (nodeVisitor == null)
             return;
-        }
-        var stream = kernel()
+        var stream = core()
                 .streamNeighbors(nodeIndex);
         stream = edgeFilter == null
                 ? stream
@@ -109,11 +105,10 @@ public record Graph<T>(
     public void visitEdges(final int nodeIndex,
             final @Nullable EdgeFilter edgeFilter,
             final @Nullable EdgeConsumer<T> edgeConsumer) {
-        if (edgeConsumer == null) {
+        if (edgeConsumer == null)
             return;
-        }
         var fromNode = nodes.get(nodeIndex);
-        var stream = kernel()
+        var stream = core()
                 .streamNeighbors(nodeIndex);
         stream = edgeFilter == null
                 ? stream
@@ -127,10 +122,9 @@ public record Graph<T>(
 
     public void visitNeighborsIndexed(final int nodeIndex,
             final @Nullable IndexedConsumer<T> nodeVisitor) {
-        if (nodeVisitor == null) {
+        if (nodeVisitor == null)
             return;
-        }
-        kernel()
+        core()
                 .streamNeighbors(nodeIndex)
                 .forEach(neighborIndex ->
                     nodeVisitor.accept(neighborIndex, nodes.get(neighborIndex)));
@@ -150,19 +144,18 @@ public record Graph<T>(
         for (int i = 0; i < mappedNodes.size(); i++) {
             indexByMappedNode.putIfAbsent(mappedNodes.get(i), i);
         }
-        return new Graph<>(kernel, mappedNodes, edgeAttributeByPackedEdgeIndex(), Map.copyOf(indexByMappedNode));
+        return new Graph<>(core, mappedNodes, edgeAttributeByPackedEdgeIndex(), Map.copyOf(indexByMappedNode));
     }
 
     /**
      * Returns a sub-graph with any nodes removed from this graph, that do not pass the filter.
      */
     public Graph<T> filter(final Predicate<T> filter) {
-        if (nodes.isEmpty()) {
+        if (nodes.isEmpty())
             return this;
-        }
 
-        var builder = new GraphBuilder<>((Class<T>) null, kernel.characteristics);
-        var isUndirected = kernel.isUndirected();
+        var builder = new GraphBuilder<>((Class<T>) null, core.characteristics);
+        var isUndirected = core.isUndirected();
 
         for (int nodeIndex = 0; nodeIndex < nodes.size(); nodeIndex++) {
             final var fromIndex = nodeIndex;
@@ -171,12 +164,11 @@ public record Graph<T>(
                 continue;
             }
             builder.addNode(node);
-            var neighbors = kernel.streamNeighbors(fromIndex);
+            var neighbors = core.streamNeighbors(fromIndex);
             neighbors.forEach(neighborIndex -> {
                 if (isUndirected
-                        && neighborIndex < fromIndex) {
+                        && neighborIndex < fromIndex)
                     return;
-                }
                 var neighbor = nodes.get(neighborIndex);
                 if (filter.test(neighbor)) {
                     var edgeAttributes = edgeAttributeByPackedEdgeIndex()
@@ -195,7 +187,7 @@ public record Graph<T>(
      * For multi-graphs, edge attributes are shared.
      */
     public Optional<Object> getEdgeAttribute(final int fromIndex, final int toIndex) {
-        final long packedEdgeIndex = kernel.isUndirected()
+        final long packedEdgeIndex = core.isUndirected()
                 ? LongUtils.pack(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex))
                 : LongUtils.pack(fromIndex, toIndex);
         return Optional.ofNullable(
@@ -214,10 +206,10 @@ public record Graph<T>(
                 .sorted(nodeComparator)
                 .toList();
 
-        var builder = new GraphBuilder<>((Class<T>) null, kernel.characteristics);
+        var builder = new GraphBuilder<>((Class<T>) null, core.characteristics);
         sortedNodes.forEach(builder::addNode);
 
-        for (int nodeIndex = 0; nodeIndex < kernel.nodeCount(); ++nodeIndex) {
+        for (int nodeIndex = 0; nodeIndex < core.nodeCount(); ++nodeIndex) {
             visitEdges(nodeIndex, EdgeFilter.includeAll(), (i, a, j, b) -> {
                 builder.addEdge(a, b, getEdgeAttribute(i, j).orElse(null));
             });
@@ -241,7 +233,7 @@ public record Graph<T>(
             final @Nullable NodeFormatter<T> nodeFormatter,
             final @Nullable Function<Object, String> edgeAttributeFormatter) {
 
-        var isDirected = !kernel.isUndirected();
+        var isDirected = !core.isUndirected();
         var hasEdgeAttributes = !edgeAttributeByPackedEdgeIndex.isEmpty();
 
         final NodeFormatter<T> nodeFormat = nodeFormatter != null
@@ -265,13 +257,13 @@ public record Graph<T>(
                 : EdgeFilter.excludeToLessThanFrom();
 
         var sb = new StringBuilder();
-        for (int nodeIndex = 0; nodeIndex < kernel.nodeCount(); ++nodeIndex) {
+        for (int nodeIndex = 0; nodeIndex < core.nodeCount(); ++nodeIndex) {
             visitEdges(nodeIndex, filter, (i, a, j, b) -> {
                 sb
                     .append(edgeFormat.format(i, a, j, b, nodeFormat))
                     .append("\n");
             });
-            if (kernel.neighborCount(nodeIndex) == 0) {
+            if (core.neighborCount(nodeIndex) == 0) {
                 sb
                     .append(String.format("%s", nodeFormat.format(nodeIndex, nodes.get(nodeIndex))))
                     .append("\n");
