@@ -36,6 +36,7 @@ public record PathFinder<S>(StateSpace<S> stateSpace) {
 
     /// Holds a path (route) leading from initial state to goal state and its cost.
     public record Outcome<S>(List<S> path, long cost) {
+        /// When cost per state transition (step) is exactly one.
         public Outcome(final List<S> path) {
             this(path, path.size()-1);
         }
@@ -47,9 +48,18 @@ public record PathFinder<S>(StateSpace<S> stateSpace) {
         }
     }
 
+    /// A* Search (Dijkstra)
+    ///
+    /// Returns optionally a shortest path.
+    public Optional<Outcome<S>> findPath(final S start, final Predicate<S> goalTest, final Heuristic<S> heuristic) {
+        return new AStar<>(stateSpace, heuristic).findPath(start, goalTest);
+    }
+
     /// Bidirectional Search
     ///
     /// Returns optionally a shortest path.
+    /// @deprecated do not use - broken implementation also needs API redesign
+    @Deprecated
     public Optional<Outcome<S>> findPath(final S start, final S end) {
         final var memory1 = new Memory<S>();
         final var memory2 = new Memory<S>();
@@ -102,7 +112,7 @@ public record PathFinder<S>(StateSpace<S> stateSpace) {
     ///
     /// Returns optionally a shortest path.
     public Optional<Outcome<S>> findPathBreadthFirst(final S start, final Predicate<S> goalTest) {
-        return findPath(start, goalTest, Deque::pollFirst)
+        return findPathUnitCost(start, goalTest, Deque::pollFirst)
                 .map(Outcome::new);
     }
 
@@ -110,14 +120,14 @@ public record PathFinder<S>(StateSpace<S> stateSpace) {
     ///
     /// Returns optionally a path (not necessarily the shortest).
     public Optional<Outcome<S>> findPathDepthFirst(final S start, final Predicate<S> goalTest) {
-        return findPath(start, goalTest, Deque::pollLast)
+        return findPathUnitCost(start, goalTest, Deque::pollLast)
                 .map(Outcome::new);
     }
 
     // -- HELPER
 
     /// handles BFS and DFS
-    private Optional<List<S>> findPath(final S start, final Predicate<S> goalTest, final Function<Deque<S>, S> strategy) {
+    private Optional<List<S>> findPathUnitCost(final S start, final Predicate<S> goalTest, final Function<Deque<S>, S> strategy) {
         final var memory = new Memory<S>();
         final var frontier = new ArrayDeque<S>();
         frontier.add(start);

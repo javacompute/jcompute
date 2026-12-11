@@ -47,7 +47,7 @@ import jcompute.search.PathFinder.Outcome;
  * an index-level {@code AStarCore} over {@code int} state indexes is the
  * planned follow-up
  */
-public record AStar<S>(StateSpace<S> stateSpace, Heuristic<S> heuristic) {
+record AStar<S>(StateSpace<S> stateSpace, Heuristic<S> heuristic) {
 
     /**
      * Creates a search with the zero heuristic, which is Dijkstra's algorithm:
