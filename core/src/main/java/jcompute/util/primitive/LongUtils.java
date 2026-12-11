@@ -28,7 +28,8 @@ import lombok.experimental.UtilityClass;
 public class LongUtils {
 
     /**
-     * always ordered
+     * An inclusive range of {@code long} values; always ordered, so a reversed
+     * pair of bounds is swapped by the compact constructor.
      */
     public record LongRange(
             long startInclusive,
@@ -58,6 +59,9 @@ public class LongUtils {
                     Math.addExact(this.endInclusive, amount));
         }
 
+        /**
+         * @return true if the two ranges share at least one value
+         */
         public boolean intersect(final LongRange other) {
             long a = this.startInclusive;
             long b = this.endInclusive;
@@ -66,17 +70,34 @@ public class LongUtils {
             return a <= d && c <= b;
         }
 
-        public boolean intersectOrTouch(final LongRange other) {
+        /**
+         * Two ranges are adjacent when they are contiguous: no value lies
+         * between them, so their union is a single unbroken range.
+         * <p>
+         * Adjacency is stricter than a gap of one value. {@code [0,10]} and
+         * {@code [11,20]} are adjacent; {@code [0,10]} and {@code [12,20]} are
+         * not, because {@code 11} lies between them. Overlapping ranges are
+         * also adjacent, so a range is always adjacent to itself.
+         * @return true if the two ranges are contiguous or overlap
+         */
+        public boolean isAdjacentTo(final LongRange other) {
             long a = this.startInclusive;
             long b = this.endInclusive;
             long c = other.startInclusive;
             long d = other.endInclusive;
-            return a <= d + 1L
-                    && c <= b + 1L;
+            // guard against d+1 / b+1 overflowing when an end is Long.MAX_VALUE:
+            // the wrap would turn adjacency into a false "disjoint".
+            return (d == Long.MAX_VALUE || a <= d + 1L)
+                    && (b == Long.MAX_VALUE || c <= b + 1L);
         }
 
+        /**
+         * Merges two ranges into the range spanning both.
+         * @return the union, when the ranges are {@link #isAdjacentTo adjacent};
+         *         empty when a value lies between them
+         */
         public Optional<LongRange> join(final LongRange other) {
-            return intersectOrTouch(other)
+            return isAdjacentTo(other)
                 ? Optional.of(new LongRange(
                         Math.min(this.startInclusive, other.startInclusive),
                         Math.max(this.endInclusive, other.endInclusive)))

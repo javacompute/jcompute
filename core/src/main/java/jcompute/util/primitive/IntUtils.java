@@ -34,7 +34,8 @@ import lombok.experimental.UtilityClass;
 public class IntUtils {
 
 	/**
-	 * always ordered
+	 * An inclusive range of {@code int} values; always ordered, so a reversed
+	 * pair of bounds is swapped by the compact constructor.
 	 */
 	public record IntRange(
 			int startInclusive,
@@ -64,6 +65,9 @@ public class IntUtils {
                     Math.addExact(this.endInclusive, amount));
         }
 
+        /**
+         * @return true if the two ranges share at least one value
+         */
         public boolean intersect(final IntRange other) {
             int a = this.startInclusive;
             int b = this.endInclusive;
@@ -72,7 +76,17 @@ public class IntUtils {
             return a <= d && c <= b;
         }
 
-        public boolean intersectOrTouch(final IntRange other) {
+        /**
+         * Two ranges are adjacent when they are contiguous: no value lies
+         * between them, so their union is a single unbroken range.
+         * <p>
+         * Adjacency is stricter than a gap of one value. {@code [0,10]} and
+         * {@code [11,20]} are adjacent; {@code [0,10]} and {@code [12,20]} are
+         * not, because {@code 11} lies between them. Overlapping ranges are
+         * also adjacent, so a range is always adjacent to itself.
+         * @return true if the two ranges are contiguous or overlap
+         */
+        public boolean isAdjacentTo(final IntRange other) {
             int a = this.startInclusive;
             int b = this.endInclusive;
             int c = other.startInclusive;
@@ -81,8 +95,13 @@ public class IntUtils {
                     && c <= b + 1L;
         }
 
+        /**
+         * Merges two ranges into the range spanning both.
+         * @return the union, when the ranges are {@link #isAdjacentTo adjacent};
+         *         empty when a value lies between them
+         */
         public Optional<IntRange> join(final IntRange other) {
-            return intersectOrTouch(other)
+            return isAdjacentTo(other)
                 ? Optional.of(new IntRange(
                         Math.min(this.startInclusive, other.startInclusive),
                         Math.max(this.endInclusive, other.endInclusive)))

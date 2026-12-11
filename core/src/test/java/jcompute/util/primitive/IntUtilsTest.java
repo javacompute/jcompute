@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
+
 import lombok.experimental.ExtensionMethod;
 
 import jcompute.util.io.IntMarshaller;
@@ -98,6 +100,69 @@ class IntUtilsTest {
         assertTrue(new IntegerProgression(new int[] {3, 1, 7, 9, 5}).test());
         assertFalse(new IntegerProgression(new int[] {1, 4, 2}).test());
         assertFalse(new IntegerProgression(new int[] {3, 1, 7, 9, 6}).test());
+    }
+
+    // -- RANGE
+
+    @Test
+    void rangeIsAlwaysOrdered() {
+        assertEquals(new IntUtils.IntRange(3, 7), new IntUtils.IntRange(7, 3));
+        assertEquals(new IntUtils.IntRange(3, 7), new IntUtils.IntRange(3, 7));
+    }
+
+    @Test
+    void intersectSharesAnElement() {
+        final var a = new IntUtils.IntRange(0, 10);
+        assertTrue(a.intersect(new IntUtils.IntRange(5, 15)));
+        assertTrue(a.intersect(new IntUtils.IntRange(0, 0)));   // point inside
+        assertTrue(a.intersect(new IntUtils.IntRange(0, 10)));  // identical
+        assertTrue(a.intersect(new IntUtils.IntRange(-5, 5)));   // left overlap
+        assertTrue(a.intersect(new IntUtils.IntRange(5, 20)));   // right overlap
+        assertFalse(a.intersect(new IntUtils.IntRange(11, 20))); // disjoint, right
+        assertFalse(a.intersect(new IntUtils.IntRange(-20, -1)));// disjoint, left
+    }
+
+    @Test
+    void isAdjacentToMeansContiguousNotGapOfOne() {
+        // "adjacent" means the ranges are contiguous: no element lies between them.
+        // A gap of one element is NOT adjacent.
+        final var a = new IntUtils.IntRange(0, 10);
+        assertTrue(a.isAdjacentTo(new IntUtils.IntRange(11, 20)));  // adjacent: 10 then 11
+        assertTrue(a.isAdjacentTo(new IntUtils.IntRange(-1, -1)));  // adjacent: -1 then 0
+        assertTrue(a.isAdjacentTo(new IntUtils.IntRange(-2, -1)));  // adjacent: -1 then 0
+        assertFalse(a.isAdjacentTo(new IntUtils.IntRange(12, 20))); // element 11 lies between: not adjacent
+        assertFalse(a.isAdjacentTo(new IntUtils.IntRange(-3, -2))); // element -2 lies between: not adjacent
+        assertTrue(a.isAdjacentTo(a)); // a range is adjacent to itself
+    }
+
+    @Test
+    void joinMergesOverlappingOrAdjacentRanges() {
+        final var a = new IntUtils.IntRange(0, 10);
+        assertEquals(Optional.of(new IntUtils.IntRange(0, 15)), a.join(new IntUtils.IntRange(5, 15)));
+        assertEquals(Optional.of(new IntUtils.IntRange(0, 20)), a.join(new IntUtils.IntRange(11, 20))); // adjacent
+        assertEquals(Optional.of(new IntUtils.IntRange(-5, 10)), a.join(new IntUtils.IntRange(-5, 5)));
+        assertEquals(Optional.of(new IntUtils.IntRange(0, 10)), a.join(a));
+        assertTrue(a.join(new IntUtils.IntRange(12, 20)).isEmpty()); // element 11 lies between: not joinable
+        assertEquals(Optional.of(new IntUtils.IntRange(-20, 10)), a.join(new IntUtils.IntRange(-20, -1))); // -1 and 0 are adjacent
+    }
+
+    @Test
+    void joinIsSymmetric() {
+        final var a = new IntUtils.IntRange(0, 10);
+        final var b = new IntUtils.IntRange(5, 15);
+        assertEquals(a.join(b), b.join(a));
+    }
+
+    @Test
+    void rangeExtremeValuesDoNotOverflow() {
+        // IntRange.isAdjacentTo promotes to long (+1L), so Integer.MAX_VALUE is safe
+        final var max = new IntUtils.IntRange(Integer.MAX_VALUE, Integer.MAX_VALUE);
+        assertTrue(max.isAdjacentTo(max));
+        assertEquals(Optional.of(max), max.join(max));
+        assertTrue(max.intersect(max));
+        // a range ending at MAX_VALUE is adjacent to one starting at MAX_VALUE
+        assertTrue(new IntUtils.IntRange(0, Integer.MAX_VALUE)
+                .isAdjacentTo(new IntUtils.IntRange(Integer.MAX_VALUE, 10)));
     }
 
 }
