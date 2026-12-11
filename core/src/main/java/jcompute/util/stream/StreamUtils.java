@@ -18,7 +18,6 @@
  */
 package jcompute.util.stream;
 
-import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.stream.Gatherer;
 import java.util.stream.Gatherer.Downstream;
@@ -31,7 +30,7 @@ import lombok.experimental.UtilityClass;
  * Helpers for {@link Stream}s that the JDK does not provide.
  * <p>
  * Adjacency is only well defined for a sequential stream: a parallel stream
- * offers no ordering in which two elements are neighbours, so the helpers here
+ * offers no ordering in which two elements are neighbors, so the helpers here
  * reject parallel input rather than quietly producing a wrong answer.
  */
 @UtilityClass
@@ -53,11 +52,6 @@ public class StreamUtils {
 
     // -- HELPER
 
-    private static void checkSequential(final Stream<?> stream) {
-        if(stream.isParallel())
-            throw new IllegalArgumentException("adjacency is only well defined for a sequential stream");
-    }
-
     /**
      * Holds the element awaiting its successor.
      */
@@ -69,11 +63,14 @@ public class StreamUtils {
                 final T element,
                 final BiFunction<? super T, ? super T, ? extends R> mapper,
                 final Downstream<? super R> downstream) {
+            if(element==null)
+                return true; // silently ignore null elements
             if(!hasPrevious) {
                 previous = element;
                 hasPrevious = true;
                 return true; // the first element has no predecessor to pair with
             }
+            @SuppressWarnings("unchecked")
             final boolean more = downstream.push(mapper.apply((T) previous, element));
             previous = element;
             return more;
