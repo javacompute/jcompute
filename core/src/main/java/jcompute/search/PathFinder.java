@@ -50,7 +50,14 @@ public record PathFinder<S>(StateSpace<S> stateSpace) {
 
     /// A* Search (Dijkstra)
     ///
-    /// Returns optionally a shortest path.
+    /// Returns optionally the cheapest route from the start state
+    /// to any state the goal test accepts, as the states along that route,
+    /// start state first.
+    ///
+    /// The goal test is applied to states as they are settled, not as they are
+    /// generated, so the first state accepted lies on a cheapest route.
+    ///
+    /// @return the states on a cheapest route, or empty when no state is accepted
     public Optional<Outcome<S>> findPath(final S start, final Predicate<S> goalTest, final Heuristic<S> heuristic) {
         return new AStar<>(stateSpace, heuristic).findPath(start, goalTest);
     }
@@ -131,6 +138,7 @@ public record PathFinder<S>(StateSpace<S> stateSpace) {
         final var memory = new Memory<S>();
         final var frontier = new ArrayDeque<S>();
         frontier.add(start);
+        memory.add(start);
 
         while (!frontier.isEmpty()) {
             final var s = strategy.apply(frontier);
@@ -139,10 +147,11 @@ public record PathFinder<S>(StateSpace<S> stateSpace) {
             stateSpace.visitSuccessors(s, (final S next, final long cost)->{
                 if(memory.contains(next))
                     return;
+                memory.add(next); // seen on generate, not on pop: a state already
+                                  // queued must not be re-parented by a deeper state
                 frontier.add(next);
                 memory.cameFrom(next, s);
              });
-            memory.add(s);
         }
         return Optional.empty();
     }

@@ -162,13 +162,6 @@ implements Serializable {
     }
 
     /**
-     * Return the global index for given 2d index (i,j).
-     */
-    public long gid2d(final long i, final long j) {
-        return i * sizeJ() + j;
-    }
-
-    /**
      * Visits all indices of up to three dimensions in memory-contiguous order
      * (ascending global indices, {@code i} outermost).
      * @param onIndex callback receiving the 1st, 2nd and 3rd dimension index;
@@ -205,12 +198,6 @@ implements Serializable {
         }
     }
 
-    /**
-     * Return the global index for given 3d index (i,j,k).
-     */
-    public long gid3d(final long i, final long j, final long k) {
-        return ( i * sizeJ() + j ) * sizeK() + k;
-    }
 
     // -- RANGE CHECKS
 
@@ -272,6 +259,36 @@ implements Serializable {
         } catch (IOException e) {
             throw JComputeException.wrap(e);
         }
+    }
+
+    // -- INDEX CONVERSION
+
+    /**
+     * Return the global index for given 2d index (i,j).
+     */
+    public long gid2d(final long i, final long j) {
+        return i * sizeJ() + j;
+    }
+
+    /**
+     * Return the global index for given 3d index (i,j,k).
+     */
+    public long gid3d(final long i, final long j, final long k) {
+        return ( i * sizeJ() + j ) * sizeK() + k;
+    }
+
+    /**
+     * Recovers i from global index respecting 2d index (i,j).
+     */
+    public long i2d(final long gid) {
+        return Math.floorDiv(gid, sizeJ());
+    }
+
+    /**
+     * Recovers j from global index respecting 2d index (i,j).
+     */
+    public long j2d(final long gid) {
+        return Math.floorMod(gid, sizeJ());
     }
 
 }
