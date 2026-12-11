@@ -18,6 +18,7 @@
  */
 package jcompute.util.primitive;
 
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
@@ -25,6 +26,64 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class LongUtils {
+
+    /**
+     * always ordered
+     */
+    public record LongRange(
+            long startInclusive,
+            long endInclusive) {
+
+        public LongRange {
+            if(startInclusive > endInclusive) {
+                var newEnd = startInclusive;
+                startInclusive = endInclusive;
+                endInclusive = newEnd;
+            }
+        }
+
+        public LongStream stream() {
+            return LongStream.rangeClosed(startInclusive, endInclusive);
+        }
+
+        public boolean contains(final long value) {
+            if(value<startInclusive) return false;
+            if(value>endInclusive) return false;
+            return true;
+        }
+
+        public LongRange shift(final long amount) {
+            return new LongRange(
+                    Math.addExact(this.startInclusive, amount),
+                    Math.addExact(this.endInclusive, amount));
+        }
+
+        public boolean intersect(final LongRange other) {
+            long a = this.startInclusive;
+            long b = this.endInclusive;
+            long c = other.startInclusive;
+            long d = other.endInclusive;
+            return a <= d && c <= b;
+        }
+
+        public boolean intersectOrTouch(final LongRange other) {
+            long a = this.startInclusive;
+            long b = this.endInclusive;
+            long c = other.startInclusive;
+            long d = other.endInclusive;
+            return a <= d + 1L
+                    && c <= b + 1L;
+        }
+
+        public Optional<LongRange> join(final LongRange other) {
+            return intersectOrTouch(other)
+                ? Optional.of(new LongRange(
+                        Math.min(this.startInclusive, other.startInclusive),
+                        Math.max(this.endInclusive, other.endInclusive)))
+                : Optional.empty();
+        }
+
+    }
 
     // -- PACKING
 

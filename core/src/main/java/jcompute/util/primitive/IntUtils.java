@@ -18,6 +18,7 @@
  */
 package jcompute.util.primitive;
 
+import java.util.Optional;
 import java.util.function.IntBinaryOperator;
 import java.util.function.IntPredicate;
 import java.util.function.Supplier;
@@ -31,32 +32,63 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class IntUtils {
-	
+
 	/**
 	 * always ordered
 	 */
 	public record IntRange(
 			int startInclusive,
 			int endInclusive) {
-		
+
 		public IntRange {
 			if(startInclusive > endInclusive) {
 				var newEnd = startInclusive;
 				startInclusive = endInclusive;
-				endInclusive = newEnd; 	
+				endInclusive = newEnd;
 			}
 		}
-		
+
 		public IntStream stream() {
 			return IntStream.rangeClosed(startInclusive, endInclusive);
 		}
-		
-		public boolean contains(int value) {
+
+		public boolean contains(final int value) {
 			if(value<startInclusive) return false;
 			if(value>endInclusive) return false;
 			return true;
 		}
-		
+
+		public IntRange shift(final int amount) {
+            return new IntRange(
+                    Math.addExact(this.startInclusive, amount),
+                    Math.addExact(this.endInclusive, amount));
+        }
+
+        public boolean intersect(final IntRange other) {
+            int a = this.startInclusive;
+            int b = this.endInclusive;
+            int c = other.startInclusive;
+            int d = other.endInclusive;
+            return a <= d && c <= b;
+        }
+
+        public boolean intersectOrTouch(final IntRange other) {
+            int a = this.startInclusive;
+            int b = this.endInclusive;
+            int c = other.startInclusive;
+            int d = other.endInclusive;
+            return a <= d + 1L
+                    && c <= b + 1L;
+        }
+
+        public Optional<IntRange> join(final IntRange other) {
+            return intersectOrTouch(other)
+                ? Optional.of(new IntRange(
+                        Math.min(this.startInclusive, other.startInclusive),
+                        Math.max(this.endInclusive, other.endInclusive)))
+                : Optional.empty();
+        }
+
 	}
 
     // -- ARITHEMTIC
