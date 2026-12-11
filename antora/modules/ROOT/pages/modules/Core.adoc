@@ -19,9 +19,15 @@
 | Coordinate helpers: `Cartesian2`, `Cartesian3`, `Polar2`, `Polar3`.
 
 | jcompute.graph
-| Lightweight graph support: `Graph`, `GraphKernel` and `GraphBuilder` provide adjacency-list based nodes/edges with traversal, sub-graph, filtering, sorting and shortest-path helpers.
+| Lightweight graph support: `Graph`, `GraphCore` and `GraphBuilder` provide adjacency-list based nodes/edges with traversal, sub-graph, filtering, sorting and shortest-path helpers. `GraphCore` is unweighted: edges are existence-only, so shortest paths are hop counts.
+
+| jcompute.search
+| Traversals over an implicit `StateSpace<S>`: `PathFinder` offers breadth-first and depth-first routes, `PathFinder.Outcome` carries the route and its step count, and a heuristic turns the same traversal into A*. Weighted routes sum step costs; unweighted ones count steps.
 
 | jcompute.util
-| General purpose utilities: `function` (consumer/function interfaces), `primitive` (packing utils), `io` (marshalling, compression), `partition`, `timing`, `exception`.
+| General purpose utilities: `function` (consumer/function interfaces), `primitive` (packing utils), `io` (marshalling, compression), `partition`, `stream`, `timing`, `exception`.
+
+| jcompute.util.stream
+| `StreamUtils.pairwise` gathers adjacent element pairs into a `Gatherer`, yielding n-1 results for n elements; null elements are ignored rather than paired.
 
 |===
