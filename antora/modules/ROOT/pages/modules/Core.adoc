@@ -21,6 +21,9 @@
 | jcompute.graph
 | Lightweight graph support: `Graph`, `GraphCore` and `GraphBuilder` provide adjacency-list based nodes/edges with traversal, sub-graph, filtering, sorting and shortest-path helpers. `GraphCore` is unweighted: edges are existence-only, so shortest paths are hop counts.
 
+| jcompute.grid
+| 2D grid navigation: `Pos` is an integer lattice position (row/column pair) with translation, scaling and movement along a `Dir` (UP/RIGHT/DOWN/LEFT, with `opposite`/`left`/`right` turns); `Pos` provides bounds checking (`inside`) and row-major global indices (`gid`) against a `Shape`. `Grid<T>` pairs a 2D `Shape` with a row-major element array, offering bounds-checked `get`/`set`, row-major `forEach` and a lazy `positions` stream.
+
 | jcompute.search
 | Traversals over an implicit `StateSpace<S>`: `PathFinder` offers breadth-first and depth-first routes, `PathFinder.Outcome` carries the route and its step count, and a heuristic turns the same traversal into A*. Weighted routes sum step costs; unweighted ones count steps.
 
