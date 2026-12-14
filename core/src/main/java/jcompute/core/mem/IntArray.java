@@ -70,20 +70,16 @@ public record IntArray(
         return VALUE_LAYOUT;
     }
 
-    /**
-     * Returns the {@code int} value from the underlying buffer at global index {@code gid}.
-     * @param gid the global index into the underlying buffer
-     */
+    /// Returns the `int` value from the underlying buffer at global index `gid`.
+    /// @param gid the global index into the underlying buffer
     public int get(final long gid) {
         return memorySegment.getAtIndex(VALUE_LAYOUT, gid);
     }
 
-    /**
-     * Sets the i-th element of the underlying buffer to given {@code int} value.
-     * @param gid the global index into the underlying buffer
-     * @param value the {@code long} value to copy
-     * @return this
-     */
+    /// Sets the i-th element of the underlying buffer to given `int` value.
+    /// @param gid the global index into the underlying buffer
+    /// @param value the `long` value to copy
+    /// @return this
     public IntArray put(final long gid, final int value) {
         memorySegment.setAtIndex(VALUE_LAYOUT, gid, value);
         return this;
@@ -94,9 +90,7 @@ public record IntArray(
         return this;
     }
 
-    /**
-     * Returns an {@link IntStream} that iterates through all the int elements of the underlying {@link MemorySegment}.
-     */
+    /// Returns an [IntStream] that iterates through all the int elements of the underlying [MemorySegment].
     public IntStream stream() {
         return LongStream.range(0, shape.totalSize())
             .mapToInt(gid->memorySegment.getAtIndex(VALUE_LAYOUT, gid));

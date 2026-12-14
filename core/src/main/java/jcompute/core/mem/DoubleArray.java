@@ -64,20 +64,16 @@ public record DoubleArray(
         return VALUE_LAYOUT;
     }
 
-    /**
-     * Returns the {@code double} value from the underlying buffer at global index {@code gid}.
-     * @param gid the global index into the underlying buffer
-     */
+    /// Returns the `double` value from the underlying buffer at global index `gid`.
+    /// @param gid the global index into the underlying buffer
     public double get(final long gid) {
         return memorySegment.getAtIndex(VALUE_LAYOUT, gid);
     }
 
-    /**
-     * Sets the i-th element of the underlying buffer to given {@code double} value.
-     * @param gid the global index into the underlying buffer
-     * @param value the {@code double} value to copy
-     * @return this
-     */
+    /// Sets the i-th element of the underlying buffer to given `double` value.
+    /// @param gid the global index into the underlying buffer
+    /// @param value the `double` value to copy
+    /// @return this
     public DoubleArray put(final long gid, final double value) {
         memorySegment.setAtIndex(VALUE_LAYOUT, gid, value);
         return this;

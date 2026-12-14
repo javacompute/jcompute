@@ -27,9 +27,7 @@ import jcompute.opencl.ClPlatform;
 
 public interface OpenCLBindingProvider {
 
-    /**
-     * Entry point into the OpenCL world.
-     */
+    /// Entry point into the OpenCL world.
     ClBinding getBinding();
 
     public abstract class OpenCLBindingProviderAbstract implements OpenCLBindingProvider {

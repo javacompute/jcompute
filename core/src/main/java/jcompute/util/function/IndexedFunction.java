@@ -21,9 +21,7 @@ package jcompute.util.function;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/**
- * Similar to a {@link BiFunction}, except that the first argument is an {@code int}.
- */
+/// Similar to a [BiFunction], except that the first argument is an `int`.
 @FunctionalInterface
 public interface IndexedFunction<T, R> {
 
@@ -33,21 +31,17 @@ public interface IndexedFunction<T, R> {
 
     // -- UTILITY
 
-    /**
-     * Converts an {@link IndexedFunction} into a {@link Function},
-     * having its index start at {@code offset},
-     * and incremented after each call.
-     */
+    /// Converts an [IndexedFunction] into a [Function],
+    /// having its index start at `offset`,
+    /// and incremented after each call.
     static <T, R> Function<T, R> offset(final int offset, final IndexedFunction<T, R> indexed){
         int indexRef[] = {offset};
         return t->indexed.apply(indexRef[0]++, t);
     }
 
-    /**
-     * Converts an {@link IndexedFunction} into a {@link Function},
-     * having its index start at 0,
-     * and incremented after each call.
-     */
+    /// Converts an [IndexedFunction] into a [Function],
+    /// having its index start at 0,
+    /// and incremented after each call.
     static <T, R> Function<T, R> zeroBased(final IndexedFunction<T, R> indexed){
         return offset(0, indexed);
     }

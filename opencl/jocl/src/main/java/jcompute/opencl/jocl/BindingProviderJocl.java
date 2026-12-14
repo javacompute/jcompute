@@ -38,9 +38,7 @@ public final class BindingProviderJocl extends OpenCLBindingProviderAbstract {
 
     // -- PLATFORMS
 
-    /**
-     * Lists all available OpenCL implementations.
-     */
+    /// Lists all available OpenCL implementations.
     private static List<ClPlatform> createPlatforms() {
 
         var outPlatformCount = new int[1];

@@ -35,9 +35,7 @@ public abstract class ClProgram implements ClResource {
     protected abstract ClKernel createKernelInternal(final String kernelName);
     protected abstract int releaseProgramInternal();
 
-    /**
-     * Returns a new OpenCL kernel for given program.
-     */
+    /// Returns a new OpenCL kernel for given program.
     public final ClKernel createKernel(final String kernelName) {
         return add(createKernelInternal(kernelName));
     }

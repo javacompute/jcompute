@@ -28,12 +28,12 @@ import jcompute.util.function.MultiIntConsumer;
 import jcompute.util.function.MultiIntPredicate;
 import jcompute.util.function.PrefixedMultiIntConsumer;
 
-///Given multiple indices, an index space is spanned with index ranges `n0` x `n1` x ...
+/// Given multiple indices, an index space is spanned with index ranges `n0` x `n1` x ...
 ///
-///For indices `i` ranging from 0 to `(n0-1)`, `j` from 0 to `(n1-1)`, and so on,
-///the Cartesian product forms all possible tuples `(i, j, k, ...)`.
+/// For indices `i` ranging from 0 to `(n0-1)`, `j` from 0 to `(n1-1)`, and so on,
+/// the Cartesian product forms all possible tuples `(i, j, k, ...)`.
 ///
-///Example:
+/// Example:
 /// ```java
 ///  // print all 3 x 2 (index) tuples
 ///  var indexSpace = IndexSpace.create(3, 2);
@@ -93,9 +93,7 @@ public interface IndexSpace {
     /// Streams all distinct tuples honoring the given visiting configuration. Each emitted array is a fresh instance that is safe to retain or mutate; short-circuiting terminal operations stop the production of further tuples.
     Stream<int[]> stream(Visiting visiting);
 
-    /**
-     * Creates a collector for each possible integer of the first dimension, then streams them after they passed given prefixedIntConsumer.
-     */
+    /// Creates a collector for each possible integer of the first dimension, then streams them after they passed given prefixedIntConsumer.
     <T> Stream<T> streamCollectors(final IntFunction<T> collectorFactory, final PrefixedMultiIntConsumer<T> prefixedIntConsumer);
 
     /// Finds any tuple of this space whose complete index array satisfies the given predicate, searching in parallel. If multiple tuples match, which one is returned is unspecified; a matching result is defensively copied before being returned.

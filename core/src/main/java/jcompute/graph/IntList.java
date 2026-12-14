@@ -21,9 +21,7 @@ package jcompute.graph;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 
-/**
- * Growable list of {@code int} values; implementation detail of the graph kernel.
- */
+/// Growable list of `int` values; implementation detail of the graph kernel.
 final class IntList {
 
     private int[] values;

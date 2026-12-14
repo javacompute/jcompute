@@ -18,30 +18,26 @@
  */
 package jcompute.search;
 
-/**
- * Implicit state space: the states reachable from a given state,
- * each paired with the cost of that one step.
- * <p>
- * States need not be indexable, enumerable, or even finite up front:
- * the search only ever asks for the successors of the states it has
- * actually reached, so a state space may describe an unbounded search
- * as long as the goal is reachable and the costs stay non-negative.
- * <p>
- * Implementations are expected to be cheap and side-effect free:
- * the search asks for the successors of a state more than once,
- * whenever a cheaper route to it turns up.
- * @param <S> the state type
- */
+/// Implicit state space: the states reachable from a given state,
+/// each paired with the cost of that one step.
+///
+/// States need not be indexable, enumerable, or even finite up front:
+/// the search only ever asks for the successors of the states it has
+/// actually reached, so a state space may describe an unbounded search
+/// as long as the goal is reachable and the costs stay non-negative.
+///
+/// Implementations are expected to be cheap and side-effect free:
+/// the search asks for the successors of a state more than once,
+/// whenever a cheaper route to it turns up.
+/// @param <S> the state type
 @FunctionalInterface
 public interface StateSpace<S> {
 
-    /**
-     * Visits the states reachable from the given state in one step,
-     * each together with the cost of that step.
-     * <p>
-     * A state with no successors visits nothing at all, which is how
-     * a dead end is expressed: no call, no special case.
-     */
+    /// Visits the states reachable from the given state in one step,
+    /// each together with the cost of that step.
+    ///
+    /// A state with no successors visits nothing at all, which is how
+    /// a dead end is expressed: no call, no special case.
     void visitSuccessors(final S state, final SuccessorVisitor<S> visitor);
 
 }

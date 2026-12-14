@@ -20,12 +20,12 @@ package jcompute.linalg;
 
 import java.util.List;
 
-/// A system of linear equations {@code A x = b} over the rationals.
+/// A system of linear equations `A x = b` over the rationals.
 ///
-/// The system is described by {@code m} rows, each of which holds {@code variableCount + 1} entries:
-/// the {@code variableCount} coefficients of one equation, followed by its right-hand side. Rows are
-/// stored flat in row-major order, so row {@code i} occupies the range
-/// {@code [i * (variableCount + 1), (i + 1) * (variableCount + 1))} of {@link #rows()}.
+/// The system is described by `m` rows, each of which holds `variableCount + 1` entries:
+/// the `variableCount` coefficients of one equation, followed by its right-hand side. Rows are
+/// stored flat in row-major order, so row `i` occupies the range
+/// `[i * (variableCount + 1), (i + 1) * (variableCount + 1))` of [#rows()].
 ///
 /// This is a value object: two instances with equal components behave identically.
 public record LinearSystem(
@@ -42,9 +42,9 @@ public record LinearSystem(
         rows = List.copyOf(rows);
     }
 
-    /// Creates a system from an augmented matrix: {@code augmented[i]} holds the coefficients of row
-    /// {@code i} followed by its right-hand side, i.e. each row has length {@code variableCount + 1}.
-    /// An empty augmented matrix describes the empty system over {@code variableCount} variables.
+    /// Creates a system from an augmented matrix: `augmented[i]` holds the coefficients of row
+    /// `i` followed by its right-hand side, i.e. each row has length `variableCount + 1`.
+    /// An empty augmented matrix describes the empty system over `variableCount` variables.
     public static LinearSystem of(
             final int variableCount,
             final long[]... augmented) {
@@ -65,7 +65,7 @@ public record LinearSystem(
         return rows.size() / (variableCount + 1);
     }
 
-    /// Returns row {@code rowIndex} as an immutable list of {@code variableCount + 1} entries:
+    /// Returns row `rowIndex` as an immutable list of `variableCount + 1` entries:
     /// the coefficients followed by the right-hand side.
     public List<Rational> row(final int rowIndex) {
         final int stride = variableCount + 1;

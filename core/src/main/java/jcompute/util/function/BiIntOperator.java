@@ -16,9 +16,9 @@
  *  specific language governing permissions and limitations
  *  under the License.
  */
-package jcompute.grid;
+package jcompute.util.function;
 
 @FunctionalInterface
-public interface PosConsumer {
-    void accept(Pos pos);
+public interface BiIntOperator {
+    int applyAsInt(int i, int j);
 }

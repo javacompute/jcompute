@@ -68,19 +68,15 @@ public record ByteArray(
         return VALUE_LAYOUT;
     }
 
-    /**
-     * Returns the {@code byte} value from the underlying buffer at global index {@code gid}.
-     * @param gid the global index into the underlying buffer
-     */
+    /// Returns the `byte` value from the underlying buffer at global index `gid`.
+    /// @param gid the global index into the underlying buffer
     public byte get(final long gid) {
         return memorySegment.getAtIndex(VALUE_LAYOUT, gid);
     }
 
-    /**
-     * Sets the i-th element of the underlying buffer to given {@code byte} value.
-     * @param gid the global index into the underlying buffer
-     * @param value the {@code byte} value to copy
-     */
+    /// Sets the i-th element of the underlying buffer to given `byte` value.
+    /// @param gid the global index into the underlying buffer
+    /// @param value the `byte` value to copy
     public ByteArray put(final long gid, final byte value) {
         memorySegment.setAtIndex(VALUE_LAYOUT, gid, value);
         return this;

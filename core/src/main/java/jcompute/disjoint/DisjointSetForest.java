@@ -27,21 +27,19 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
-/**
- * Element-typed view on a disjoint-set forest ({@link DisjointSetsCore}):
- * elements of type {@code T} are resolved to zero-based indexes once, on first
- * use, and all partitioning work happens on those indexes. Mirrors the
- * {@code Graph}/{@code GraphCore} split, where the core holds the
- * index-based structure and the typed view holds the element list.
- * <p>
- * Adds elements on demand: {@link #add(Object)} creates a set of its own, and
- * {@link #union(Object, Object)} states that two elements belong to the same
- * set, adding either element when it is not known yet. Elements are compared
- * with {@link Object#equals}, so their {@code equals} and {@code hashCode}
- * must not change while an element is part of the structure.
- * @implNote not thread-safe, in other words: should be used by a single thread only
- * @param <T> element type
- */
+/// Element-typed view on a disjoint-set forest ([DisjointSetsCore]):
+/// elements of type `T` are resolved to zero-based indexes once, on first
+/// use, and all partitioning work happens on those indexes. Mirrors the
+/// `Graph`/`GraphCore` split, where the core holds the
+/// index-based structure and the typed view holds the element list.
+///
+/// Adds elements on demand: [#add(Object)] creates a set of its own, and
+/// [#union(Object, Object)] states that two elements belong to the same
+/// set, adding either element when it is not known yet. Elements are compared
+/// with [Object#equals], so their `equals` and `hashCode`
+/// must not change while an element is part of the structure.
+/// @implNote not thread-safe, in other words: should be used by a single thread only
+/// @param <T> element type
 public final class DisjointSetForest<T> {
 
     private final DisjointSetsCore core;
@@ -58,28 +56,22 @@ public final class DisjointSetForest<T> {
         this.elements = new ArrayList<>(Math.max(1, initialCapacity));
     }
 
-    /**
-     * Creates a structure holding the given elements, none of them unioned yet.
-     */
+    /// Creates a structure holding the given elements, none of them unioned yet.
     public static <T> DisjointSetForest<T> of(final Collection<? extends T> elements) {
         final var disjointSets = new DisjointSetForest<T>(elements.size());
         elements.forEach(disjointSets::add);
         return disjointSets;
     }
 
-    /**
-     * The index-based structure doing the actual partitioning,
-     * for callers holding indexes rather than elements.
-     */
+    /// The index-based structure doing the actual partitioning,
+    /// for callers holding indexes rather than elements.
     public DisjointSetsCore core() {
         return core;
     }
 
-    /**
-     * Adds an element, in a set of its own, when not part of the structure yet.
-     * @return the element's zero-based index
-     * @apiNote duplicates with respect to {@link Object#equals} are not added again
-     */
+    /// Adds an element, in a set of its own, when not part of the structure yet.
+    /// @return the element's zero-based index
+    /// @apiNote duplicates with respect to [Object#equals] are not added again
     public int add(final T element) {
         final Integer knownIndex = indexByElement.get(element);
         if (knownIndex != null)
@@ -90,73 +82,55 @@ public final class DisjointSetForest<T> {
         return index;
     }
 
-    /**
-     * Tests whether the given element is part of the structure.
-     */
+    /// Tests whether the given element is part of the structure.
     public boolean contains(final T element) {
         return indexByElement.containsKey(element);
     }
 
-    /**
-     * Returns the element at the given zero-based index,
-     * the inverse of the index mapping the core works with.
-     */
+    /// Returns the element at the given zero-based index,
+    /// the inverse of the index mapping the core works with.
     public T element(final int index) {
         return elements.get(index);
     }
 
-    /**
-     * Returns the representative of the set that the given element belongs to,
-     * adding the element when it is not part of the structure yet.
-     */
+    /// Returns the representative of the set that the given element belongs to,
+    /// adding the element when it is not part of the structure yet.
     public T representative(final T element) {
         return elements.get(representativeIndex(element));
     }
 
-    /**
-     * Returns the zero-based index of the representative of the set that the
-     * given element belongs to, adding the element when it is not part of the
-     * structure yet.
-     */
+    /// Returns the zero-based index of the representative of the set that the
+    /// given element belongs to, adding the element when it is not part of the
+    /// structure yet.
     public int representativeIndex(final T element) {
         return core.find(add(element));
     }
 
-    /**
-     * States that the two given elements belong to the same set, merging their
-     * sets and adding either element when it is not part of the structure yet.
-     * @return {@code true} when two formerly distinct sets were merged,
-     * {@code false} when both elements already belonged to the same set
-     */
+    /// States that the two given elements belong to the same set, merging their
+    /// sets and adding either element when it is not part of the structure yet.
+    /// @return `true` when two formerly distinct sets were merged,
+    /// `false` when both elements already belonged to the same set
     public boolean union(final T a, final T b) {
         return core.union(add(a), add(b));
     }
 
-    /**
-     * Tests whether the two given elements belong to the same set,
-     * adding either element when it is not part of the structure yet.
-     */
+    /// Tests whether the two given elements belong to the same set,
+    /// adding either element when it is not part of the structure yet.
     public boolean inSameSet(final T a, final T b) {
         return core.inSameSet(add(a), add(b));
     }
 
-    /**
-     * Returns the number of elements in the set that the given element belongs to.
-     */
+    /// Returns the number of elements in the set that the given element belongs to.
     public int setSize(final T element) {
         return core.setSize(add(element));
     }
 
-    /**
-     * Number of disjoint sets currently held.
-     */
+    /// Number of disjoint sets currently held.
     public int setCount() {
         return core.setCount();
     }
 
-    /**
-     * Number of elements held.
-     */
+    /// Number of elements held.
     public int size() {
         return core.elementCount();
     }
@@ -165,31 +139,25 @@ public final class DisjointSetForest<T> {
         return size()==0;
     }
 
-    /**
-     * Drops all unions: every element ends up in a set of its own.
-     */
+    /// Drops all unions: every element ends up in a set of its own.
     public void reset() {
         core.reset();
     }
 
-    /**
-     * Visits the sets held, one {@code List} of members per set.
-     * Members are in the order they were first added; sets are visited in
-     * ascending order of their first-added member.
-     */
+    /// Visits the sets held, one `List` of members per set.
+    /// Members are in the order they were first added; sets are visited in
+    /// ascending order of their first-added member.
     public void forEachSet(final Consumer<List<T>> setConsumer) {
         core.forEachSet(members -> setConsumer.accept(toMemberList(members)));
     }
 
-    /**
-     * Returns a stream over the sets held, one {@code List} of members per set,
-     * in the order given by {@link #forEachSet(Consumer)}: members are in the
-     * order they were first added, sets in ascending order of their first-added
-     * member.
-     * @apiNote the stream reads the structure as it is consumed: consuming it
-     * only once, and before any further {@link #union(Object, Object)} or
-     * {@link #reset()}, is part of the contract
-     */
+    /// Returns a stream over the sets held, one `List` of members per set,
+    /// in the order given by [#forEachSet(Consumer)]: members are in the
+    /// order they were first added, sets in ascending order of their first-added
+    /// member.
+    /// @apiNote the stream reads the structure as it is consumed: consuming it
+    /// only once, and before any further [#union(Object, Object)] or
+    /// [#reset()], is part of the contract
     public Stream<List<T>> streamSets() {
         return core.streamSets().map(this::toMemberList);
     }

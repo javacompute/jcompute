@@ -18,10 +18,8 @@
  */
 package jcompute.graph;
 
-/**
- * Function mapping an edge, identified by the zero-based node indexes
- * and the respective nodes, to a result.
- */
+/// Function mapping an edge, identified by the zero-based node indexes
+/// and the respective nodes, to a result.
 @FunctionalInterface
 public interface EdgeFunction<T, R> {
 

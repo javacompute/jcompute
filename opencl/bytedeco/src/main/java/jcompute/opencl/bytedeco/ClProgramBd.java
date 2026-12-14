@@ -39,9 +39,7 @@ public final class ClProgramBd extends ClProgram {
         this.id = id;
     }
 
-    /**
-     * @implNote yet only supports contexts bound to only a single device
-     */
+    /// @implNote yet only supports contexts bound to only a single device
     @Override
     public ClProgram build()  {
         var deviceId = ((ClDeviceBd)getContext().getSingleDeviceElseFail()).id();

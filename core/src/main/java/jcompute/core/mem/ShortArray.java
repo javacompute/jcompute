@@ -63,20 +63,16 @@ public record ShortArray(
         return VALUE_LAYOUT;
     }
 
-    /**
-     * Returns the {@code short} value from the underlying buffer at global index {@code gid}.
-     * @param gid the global index into the underlying buffer
-     */
+    /// Returns the `short` value from the underlying buffer at global index `gid`.
+    /// @param gid the global index into the underlying buffer
     public short get(final long gid) {
         return memorySegment.getAtIndex(VALUE_LAYOUT, gid);
     }
 
-    /**
-     * Sets the i-th element of the underlying buffer to given {@code short} value.
-     * @param gid the global index into the underlying buffer
-     * @param value the {@code short} value to copy
-     * @return this
-     */
+    /// Sets the i-th element of the underlying buffer to given `short` value.
+    /// @param gid the global index into the underlying buffer
+    /// @param value the `short` value to copy
+    /// @return this
     public ShortArray put(final long gid, final short value) {
         memorySegment.setAtIndex(VALUE_LAYOUT, gid, value);
         return this;

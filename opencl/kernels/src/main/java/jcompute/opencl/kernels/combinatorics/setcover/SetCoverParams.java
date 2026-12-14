@@ -40,9 +40,7 @@ public record SetCoverParams(
         this(v, m, t, kSets, pSets(arena, v, m));
     }
 
-    /**
-     * Problem size.
-     */
+    /// Problem size.
     public Shape shape() {
         return pSets.shape();
     }

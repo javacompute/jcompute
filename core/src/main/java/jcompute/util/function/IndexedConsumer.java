@@ -27,11 +27,9 @@ public interface IndexedConsumer<T> {
 
     // -- UTILITY
 
-    /**
-     * Converts an {@link IndexedConsumer} into a {@link Consumer},
-     * having its index start at {@code offset},
-     * and incremented after each call.
-     */
+    /// Converts an [IndexedConsumer] into a [Consumer],
+    /// having its index start at `offset`,
+    /// and incremented after each call.
     static <T> Consumer<T> offset(final int offset, final IndexedConsumer<T> indexed){
         return new Consumer<>(){
             private int i = offset;
@@ -41,11 +39,9 @@ public interface IndexedConsumer<T> {
         };
     }
 
-    /**
-     * Converts an {@link IndexedConsumer} into a {@link Consumer},
-     * having its index start at 0,
-     * and incremented after each call.
-     */
+    /// Converts an [IndexedConsumer] into a [Consumer],
+    /// having its index start at 0,
+    /// and incremented after each call.
     static <T> Consumer<T> zeroBased(final IndexedConsumer<T> indexed){
         return offset(0, indexed);
     }

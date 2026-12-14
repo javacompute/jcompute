@@ -51,9 +51,7 @@ public final class ClKernelBd extends ClKernel {
         return OpenCL.clReleaseKernel(id());
     }
 
-    /**
-     * Add OpenCL kernel argument.
-     */
+    /// Add OpenCL kernel argument.
     @Override
     public ClKernel setArg(final int argIndex, final ClMem memObj) {
         try(var pointer = new PointerPointer<>(1)){

@@ -18,6 +18,9 @@
  */
 package jcompute.grid;
 
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+
 /// The four cardinal directions of a 2D grid, declared in clockwise order:
 /// `UP`, `RIGHT`, `DOWN`, `LEFT`.
 ///
@@ -48,14 +51,26 @@ public enum Dir {
     }
 
     /// The direction 90 degrees counter-clockwise of this one,
-    /// e.g. `UP.left()` is `LEFT`.
-    public Dir left() {
+    /// e.g. `UP.rotCCW()` is `LEFT`.
+    public Dir rotCCW() {
         return CLOCKWISE[(ordinal() + 3) % 4];
     }
 
     /// The direction 90 degrees clockwise of this one,
-    /// e.g. `UP.right()` is `RIGHT`.
-    public Dir right() {
+    /// e.g. `UP.rotCW()` is `RIGHT`.
+    public Dir rotCW() {
         return CLOCKWISE[(ordinal() + 1) % 4];
+    }
+
+    /// Stream directions in order UP, RIGHT, DOWN, LEFT.
+    public Stream<Dir> stream() {
+        return Stream.of(CLOCKWISE);
+    }
+
+    /// Visits directions in order UP, RIGHT, DOWN, LEFT.
+    public void forEach(final Consumer<Dir> dirConsumer) {
+        for (Dir dir : CLOCKWISE) {
+			dirConsumer.accept(dir);
+		}
     }
 }

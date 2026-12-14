@@ -21,11 +21,11 @@ package jcompute.linalg;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
-/// An exact rational number, backed by {@link java.math.BigInteger} numerator and
+/// An exact rational number, backed by [java.math.BigInteger] numerator and
 /// denominator. Instances are immutable and normalized: the denominator is always positive, and numerator and denominator are coprime,
 /// so two instances with the same mathematical value are always `equals`.
 ///
-/// This is the exact-arithmetic foundation of {@link LinearSolver#solveExact}, used e.g. by Advent of Code puzzles whose
+/// This is the exact-arithmetic foundation of [LinearSolver#solveExact], used e.g. by Advent of Code puzzles whose
 /// coefficients are small integers, where floating point solvers would need epsilon-tolerance guesswork.
 public record Rational(BigInteger numerator, BigInteger denominator) {
 
@@ -54,7 +54,7 @@ public record Rational(BigInteger numerator, BigInteger denominator) {
         return new Rational(BigInteger.valueOf(value), BigInteger.ONE);
     }
 
-    /// Returns the exact rational representation of the {@code double} value (the precise binary value, not a decimal approximation).
+    /// Returns the exact rational representation of the `double` value (the precise binary value, not a decimal approximation).
     public static Rational valueOf(final double value) {
         var decimal = new BigDecimal(value);
         var scale = decimal.scale();
@@ -98,24 +98,24 @@ public record Rational(BigInteger numerator, BigInteger denominator) {
         return numerator.signum();
     }
 
-    /// Returns {@code true} if this value equals zero.
+    /// Returns `true` if this value equals zero.
     public boolean isZero() {
         return numerator.signum()==0;
     }
 
-    /// Returns {@code true} if this value has an exact integer representation.
+    /// Returns `true` if this value has an exact integer representation.
     public boolean isInteger() {
         return denominator.equals(BigInteger.ONE);
     }
 
-    /// Returns this value as an {@code int}; throws {@link ArithmeticException} if it is not an exact integer.
+    /// Returns this value as an `int`; throws [ArithmeticException] if it is not an exact integer.
     public int intValueExact() {
         if(isInteger()==false)
             throw new ArithmeticException("not an integer: %s".formatted(this));
         return numerator.intValueExact();
     }
 
-    /// Returns this value as a {@code long}; throws {@link ArithmeticException} if it is not an exact integer.
+    /// Returns this value as a `long`; throws [ArithmeticException] if it is not an exact integer.
     public long longValueExact() {
         if(isInteger()==false)
             throw new ArithmeticException("not an integer: %s".formatted(this));

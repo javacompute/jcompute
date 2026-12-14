@@ -29,54 +29,46 @@ import java.util.function.Predicate;
 
 import jcompute.search.PathFinder.Outcome;
 
-/**
- * A* search over an implicit {@link StateSpace}, finding the cheapest
- * route from a start state to any state the goal test accepts.
- * <p>
- * States are compared by {@link Object#equals(Object)} and hashed by
- * {@link Object#hashCode()}: whatever the search meets, it meets once.
- * Costs are {@code long}, and step costs are expected to be non-negative.
- * <p>
- * Optimality needs an admissible {@link Heuristic}; a consistent one
- * settles each state once, an admissible-but-inconsistent one may
- * re-open states it has already settled.
- * @param <S> the state type
- * @implNote stub: the search below is the straightforward textbook version,
- * with a map of best-known costs and a queue of candidates in place of the
- * primitive arrays and long-keyed binary heap the real version will use;
- * an index-level {@code AStarCore} over {@code int} state indexes is the
- * planned follow-up
- */
+/// A* search over an implicit [StateSpace], finding the cheapest
+/// route from a start state to any state the goal test accepts.
+///
+/// States are compared by [Object#equals(Object)] and hashed by
+/// [Object#hashCode()]: whatever the search meets, it meets once.
+/// Costs are `long`, and step costs are expected to be non-negative.
+///
+/// Optimality needs an admissible [Heuristic]; a consistent one
+/// settles each state once, an admissible-but-inconsistent one may
+/// re-open states it has already settled.
+/// @param <S> the state type
+/// @implNote stub: the search below is the straightforward textbook version,
+/// with a map of best-known costs and a queue of candidates in place of the
+/// primitive arrays and long-keyed binary heap the real version will use;
+/// an index-level `AStarCore` over `int` state indexes is the
+/// planned follow-up
 record AStar<S>(StateSpace<S> stateSpace, Heuristic<S> heuristic) {
 
-    /**
-     * Creates a search with the zero heuristic, which is Dijkstra's algorithm:
-     * states are settled in order of the cost paid so far.
-     */
+    /// Creates a search with the zero heuristic, which is Dijkstra's algorithm:
+    /// states are settled in order of the cost paid so far.
     public AStar(final StateSpace<S> stateSpace) {
         this(stateSpace, state -> 0L);
     }
 
-    /**
-     * Returns the cheapest route from the start state to any state the goal test
-     * accepts, as the states along that route, start state first.
-     * <p>
-     * The goal test is applied to states as they are settled, not as they are
-     * generated, so the first state accepted lies on a cheapest route.
-     * @return the states on a cheapest route, or empty when no state is accepted
-     */
+    /// Returns the cheapest route from the start state to any state the goal test
+    /// accepts, as the states along that route, start state first.
+    ///
+    /// The goal test is applied to states as they are settled, not as they are
+    /// generated, so the first state accepted lies on a cheapest route.
+    /// @return the states on a cheapest route, or empty when no state is accepted
     public Optional<Outcome<S>> findPath(final S start, final Predicate<S> goalTest) {
         return Optional.ofNullable(search(start, goalTest));
     }
 
     // -- HELPER
 
-    /**
-     * Settles states in order of {@code cost + estimate}, each state once per
-     * improvement of its cost, and stops at the first state the goal test accepts.
-     * @return the winning state together with its cost and route, or {@code null}
-     * when no state is accepted
-     */
+    /// Settles states in order of `cost + estimate`, each state once per
+    /// improvement of its cost, and stops at the first state the goal test accepts.
+    /// @return the winning state together with its cost and route, or `null`
+    /// when no state is accepted
     private Outcome<S> search(final S start, final Predicate<S> goalTest) {
         // Stub: a map of best-known costs plus a queue of candidates.
         // The real version keeps costs in primitive arrays indexed by state
@@ -113,9 +105,7 @@ record AStar<S>(StateSpace<S> stateSpace, Heuristic<S> heuristic) {
         return null; // no state accepted the goal test: the goal is unreachable
     }
 
-    /**
-     * Walks the route backwards from the goal state to the start state.
-     */
+    /// Walks the route backwards from the goal state to the start state.
     private static <S> List<S> tracePath(final Map<S, S> cameFrom, final S start, final S goal) {
         final List<S> path = new ArrayList<>();
         for (var state = goal; !state.equals(start); state = cameFrom.get(state)) {
@@ -126,10 +116,8 @@ record AStar<S>(StateSpace<S> stateSpace, Heuristic<S> heuristic) {
         return path;
     }
 
-    /**
-     * One state waiting to be settled: the cost paid so far, and the estimate of
-     * what is still to pay, whose sum orders the queue.
-     */
+    /// One state waiting to be settled: the cost paid so far, and the estimate of
+    /// what is still to pay, whose sum orders the queue.
     private record Candidate<S>(long f, long cost, S state) {
     }
 

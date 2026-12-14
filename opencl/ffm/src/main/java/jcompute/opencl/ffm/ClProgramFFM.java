@@ -45,9 +45,7 @@ final class ClProgramFFM extends ClProgram {
 
     MemorySegment id() { return address.memorySegment(); }
 
-    /**
-     * @implNote yet only supports contexts bound to only a single device
-     */
+    /// @implNote yet only supports contexts bound to only a single device
     @Override
     public ClProgram build()  {
 

@@ -29,9 +29,7 @@ public record ControlableCamera(
         Scene scene,
         PerspectiveCamera camera) {
 
-    /**
-     * Uses fixedEyeAtCameraZero for intuitive transformations.
-     */
+    /// Uses fixedEyeAtCameraZero for intuitive transformations.
     public ControlableCamera(final Scene scene) {
         this(scene, new PerspectiveCamera(true));
     }
@@ -44,9 +42,7 @@ public record ControlableCamera(
 //              .ty(scene.heightProperty().multiply(0.5));
     }
 
-    /**
-     * Move camera in world coordinates.
-     */
+    /// Move camera in world coordinates.
     public ControlableCamera bindPositionTo(final Translate worldPosition) {
         camera.translateXProperty().bind(worldPosition.xProperty());
         camera.translateYProperty().bind(worldPosition.yProperty());
@@ -63,9 +59,7 @@ public record ControlableCamera(
 //        camera.setTranslateX(pos.z());
 //    }
 
-    /**
-     * Rotate camera fixed in world coordinates.
-     */
+    /// Rotate camera fixed in world coordinates.
     public ControlableCamera bindRotations(
             final ObservableDoubleValue thetaDegree,
             final ObservableDoubleValue phiDegree) {
@@ -78,9 +72,7 @@ public record ControlableCamera(
         return this;
     }
 
-    /**
-     * Rotate camera fixed in world coordinates.
-     */
+    /// Rotate camera fixed in world coordinates.
     public ControlableCamera bindRotations(
             final ObservableDoubleValue thetaDegree,
             final ObservableDoubleValue phiDegree,

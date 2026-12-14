@@ -20,25 +20,22 @@ package jcompute.graph;
 
 import java.util.Arrays;
 
-/**
- * Finds Hamiltonian cycle and path in an undirected {@link GraphCore}
- * via depth-first backtracking with pruning.
- * <p>
- * The Hamiltonian cycle/path problem is NP-complete in general (see
- * <a href="https://en.wikipedia.org/wiki/Hamiltonian_path_problem">the Hamiltonian path problem</a>);
- * this is an exact exponential-time search, practical for the structured graphs that arise
- * from grid puzzles. The search prunes on three necessary conditions:
- * <ol>
- * <li><b>Degree</b>: a cycle needs every node to have degree at least 2, and a path needs
- * every node to have degree at least 1 (checked up front).</li>
- * <li><b>Bipartite balance</b>: in a bipartite graph a Hamiltonian cycle requires the two
- * sides to be equally sized, and a Hamiltonian path requires them to differ by at most one.</li>
- * <li><b>Connectivity</b>: extending the path, the next node must keep the set of not-yet-used
- * nodes reachable in one piece; otherwise the remainder can never be visited in a single sweep.
- * Combined with a minimum-degree (Warnsdorff-style) ordering of the candidates, this keeps the
- * branching factor low on grid-like graphs.</li>
- * </ol>
- */
+/// Finds Hamiltonian cycle and path in an undirected [GraphCore]
+/// via depth-first backtracking with pruning.
+///
+/// The Hamiltonian cycle/path problem is NP-complete in general (see
+/// <a href="https://en.wikipedia.org/wiki/Hamiltonian_path_problem">the Hamiltonian path problem</a>);
+/// this is an exact exponential-time search, practical for the structured graphs that arise
+/// from grid puzzles. The search prunes on three necessary conditions:
+///
+/// 1. **Degree**: a cycle needs every node to have degree at least 2, and a path needs
+/// every node to have degree at least 1 (checked up front).
+/// 2. **Bipartite balance**: in a bipartite graph a Hamiltonian cycle requires the two
+/// sides to be equally sized, and a Hamiltonian path requires them to differ by at most one.
+/// 3. **Connectivity**: extending the path, the next node must keep the set of not-yet-used
+/// nodes reachable in one piece; otherwise the remainder can never be visited in a single sweep.
+/// Combined with a minimum-degree (Warnsdorff-style) ordering of the candidates, this keeps the
+/// branching factor low on grid-like graphs.
 final class HamiltonianCycleFinder {
 
     private final int nodeCount;
@@ -77,11 +74,9 @@ final class HamiltonianCycleFinder {
         this.stack = new int[nodeCount];
     }
 
-    /**
-     * Returns the zero-based node indexes along a Hamiltonian cycle, in visiting order,
-     * or {@code null} when the graph has no Hamiltonian cycle. A cycle visits every node
-     * exactly once and returns to its start; the returned array does not repeat the start node.
-     */
+    /// Returns the zero-based node indexes along a Hamiltonian cycle, in visiting order,
+    /// or `null` when the graph has no Hamiltonian cycle. A cycle visits every node
+    /// exactly once and returns to its start; the returned array does not repeat the start node.
     int[] findCycle() {
         if (nodeCount == 0) {
             return new int[0];
@@ -100,10 +95,8 @@ final class HamiltonianCycleFinder {
         return search(true);
     }
 
-    /**
-     * Returns the zero-based node indexes along a Hamiltonian path, in visiting order,
-     * or {@code null} when the graph has no Hamiltonian path. A path visits every node exactly once.
-     */
+    /// Returns the zero-based node indexes along a Hamiltonian path, in visiting order,
+    /// or `null` when the graph has no Hamiltonian path. A path visits every node exactly once.
     int[] findPath() {
         if (nodeCount == 0) {
             return new int[0];
@@ -149,19 +142,17 @@ final class HamiltonianCycleFinder {
         pathDepth = 0;
     }
 
-    /** commits a node as the next path entry */
+    /// commits a node as the next path entry
     private void commit(final int node) {
         path[pathDepth++] = node;
         takeUnvisited(node); // marks the node used and removes it from the unvisited list
     }
 
-    /**
-     * Depth-first search extending the current {@link #path}. {@code current} is the node
-     * just appended; on success the full node ordering is left in {@link #path} and
-     * {@code true} is returned.
-     *
-     * @param closing {@code true} when the final node must also connect back to the start (cycle)
-     */
+    /// Depth-first search extending the current [#path]. `current` is the node
+    /// just appended; on success the full node ordering is left in [#path] and
+    /// `true` is returned.
+    ///
+    /// @param closing `true` when the final node must also connect back to the start (cycle)
     private boolean extendPath(final int current, final boolean closing) {
         if (TRACE) nodes++;
         if (unvisitedCount == 0) {
@@ -198,7 +189,7 @@ final class HamiltonianCycleFinder {
         return false;
     }
 
-    /** sorts the first {@code count} entries of {@code buffer} by remaining degree, ties by node index */
+    /// sorts the first `count` entries of `buffer` by remaining degree, ties by node index
     private void insertionSortByRemainingDegree(final int[] buffer, final int count) {
         for (int i = 1; i < count; i++) {
             final int value = buffer[i];
@@ -279,12 +270,10 @@ final class HamiltonianCycleFinder {
         unvisitedTail = node;
     }
 
-    /**
-     * Returns whether the still-unvisited nodes form a single connected piece.
-     * {@code start} is a used node adjacent to the unvisited remainder; the search
-     * seeds from it to reach the unvisited nodes. Returns {@code true} when every
-     * unvisited node is reachable from {@code start} through unvisited nodes.
-     */
+    /// Returns whether the still-unvisited nodes form a single connected piece.
+    /// `start` is a used node adjacent to the unvisited remainder; the search
+    /// seeds from it to reach the unvisited nodes. Returns `true` when every
+    /// unvisited node is reachable from `start` through unvisited nodes.
     private boolean isRemainingConnected(final int start) {
         if (unvisitedCount <= 1) {
             return true;
@@ -317,12 +306,10 @@ final class HamiltonianCycleFinder {
         return visited == unvisitedCount;
     }
 
-    /**
-     * Returns whether a bipartite graph would pass the Hamiltonian balance check.
-     *
-     * @param allowedSideDifference for a cycle {@code 0} (sides must be equal),
-     *                             for a path {@code 1} (sides may differ by one)
-     */
+    /// Returns whether a bipartite graph would pass the Hamiltonian balance check.
+    ///
+    /// @param allowedSideDifference for a cycle `0` (sides must be equal),
+    ///                             for a path `1` (sides may differ by one)
     private boolean isBipartiteBalanced(final int allowedSideDifference) {
         final var side = new int[] { 0, 0 };
         final var color = new int[nodeCount];

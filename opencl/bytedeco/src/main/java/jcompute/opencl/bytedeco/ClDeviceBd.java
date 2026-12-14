@@ -45,11 +45,9 @@ public final class ClDeviceBd extends ClDevice {
         this.id = id;
     }
 
-    /**
-     * Returns a context bound to a single device.
-     * <p>
-     * @apiNote OpenCL supports binding to multiple devices as well
-     */
+    /// Returns a context bound to a single device.
+    ///
+    /// @apiNote OpenCL supports binding to multiple devices as well
     @Override
     public ClContext createContext() {
         var contextId = _Util.checkedApply(ret_pointer->

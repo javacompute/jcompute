@@ -51,10 +51,8 @@ public abstract class ClContext implements AutoCloseable {
         return devices().get(0);
     }
 
-    /**
-     * Returns a new command queue for given context.
-     * @implNote yet only supports contexts bound to only a single device
-     */
+    /// Returns a new command queue for given context.
+    /// @implNote yet only supports contexts bound to only a single device
     public final ClCommandQueue createQueue() {
         return add(createQueueInternal());
     }

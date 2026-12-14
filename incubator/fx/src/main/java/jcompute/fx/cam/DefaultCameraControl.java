@@ -33,21 +33,13 @@ import jcompute.geometry.Polar3;
 
 public record DefaultCameraControl(
         ControlableCamera controlableCamera,
-        /**
-         * center of orbiting rotations
-         */
+        /// center of orbiting rotations
         Translate worldPivot,
-        /**
-         * camera position
-         */
+        /// camera position
         Translate worldPosition,
-        /**
-         * camera look-at polar angle in degrees
-         */
+        /// camera look-at polar angle in degrees
         DoubleProperty thetaDegree,
-        /**
-         * camera look-at azimuth angle in degrees
-         */
+        /// camera look-at azimuth angle in degrees
         DoubleProperty phiDegree)
 implements DragAndScrollHandler<jcompute.fx.cam.DefaultCameraControl.Snapshot> {
 
@@ -61,11 +53,9 @@ implements DragAndScrollHandler<jcompute.fx.cam.DefaultCameraControl.Snapshot> {
         controlableCamera.bindRotations(thetaDegree, phiDegree);
     }
 
-    /**
-     * The camera is positioned at 'from' and oriented such that it looks at 'to'.
-     *
-     * <p> 'to' is also set as the pivot point for orbital camera rotation.
-     */
+    /// The camera is positioned at 'from' and oriented such that it looks at 'to'.
+    ///
+    /// 'to' is also set as the pivot point for orbital camera rotation.
     public DefaultCameraControl pointAt(final Cartesian3 from, final Cartesian3 to) {
         position(from);
         pointAt(to);
@@ -73,16 +63,12 @@ implements DragAndScrollHandler<jcompute.fx.cam.DefaultCameraControl.Snapshot> {
         return this;
     }
 
-    /**
-     * Sets a new world pivot point for orbital camera rotation.
-     */
+    /// Sets a new world pivot point for orbital camera rotation.
     public void pivot(final Cartesian3 worldPivot) {
         copy(worldPivot, this.worldPivot);
     }
 
-    /**
-     * Orients the camera's local rotations such that it points to the lookAt world coordinates.
-     */
+    /// Orients the camera's local rotations such that it points to the lookAt world coordinates.
     public void pointAt(final Cartesian3 worldLookAt) {
         var lookAtVector = worldLookAt
                 .minus(worldPositionCartesian());
@@ -105,9 +91,7 @@ implements DragAndScrollHandler<jcompute.fx.cam.DefaultCameraControl.Snapshot> {
         pointAt(worldPivotCartesian());
     }
 
-    /**
-     * Sets a new world position.
-     */
+    /// Sets a new world position.
     public void position(final Cartesian3 worldPosition) {
         copy(worldPosition, this.worldPosition);
     }

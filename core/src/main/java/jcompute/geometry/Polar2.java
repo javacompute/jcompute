@@ -20,17 +20,11 @@ package jcompute.geometry;
 
 import jcompute.util.primitive.FloatUtils.FloatRange;
 
-/**
- * Spherical polar coordinates.
- */
+/// Spherical polar coordinates.
 public record Polar2(
-        /**
-         * radial distance: r ≥ 0
-         */
+        /// radial distance: r ≥ 0
         double r,
-        /**
-         * -180° ≤ φ < 180°, or -π rad ≤ φ < π rad
-         */
+        /// -180° ≤ φ < 180°, or -π rad ≤ φ < π rad
         double azimuthRad) {
 
     public final static Polar2 ORIGIN = new Polar2(0, 0);
@@ -69,9 +63,7 @@ public record Polar2(
     	return range.contains((float)azimuthDeg());
     }
 
-    /**
-     * -180° ≤ φ < 180°, or -π rad ≤ φ < π rad
-     */
+    /// -180° ≤ φ < 180°, or -π rad ≤ φ < π rad
     public double azimuthDeg() {
         return Math.toDegrees(azimuthRad);
     }

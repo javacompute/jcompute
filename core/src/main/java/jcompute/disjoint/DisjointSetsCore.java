@@ -27,22 +27,20 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-/**
- * Disjoint-set forest, aka union-find, over zero-based element indexes.
- * Partitions its elements into disjoint sets, where each set is identified
- * by one of its elements, its representative: two elements belong to the same
- * set if and only if they share a representative.
- * <p>
- * Elements are referenced by their zero-based index, which is assigned when the
- * element is created via {@link #makeSet()}; indexes are dense, so an element's
- * index equals its creation order. Use {@link DisjointSetForest} for an element-typed
- * view that resolves elements to indexes for you.
- * <p>
- * Operations are amortized near-constant: union by size plus path halving gives
- * O(&alpha;(n)) per operation, where &alpha; is the inverse Ackermann function,
- * which is at most 4 for any conceivable n.
- * @implNote not thread-safe, in other words: should be used by a single thread only
- */
+/// Disjoint-set forest, aka union-find, over zero-based element indexes.
+/// Partitions its elements into disjoint sets, where each set is identified
+/// by one of its elements, its representative: two elements belong to the same
+/// set if and only if they share a representative.
+///
+/// Elements are referenced by their zero-based index, which is assigned when the
+/// element is created via [#makeSet()]; indexes are dense, so an element's
+/// index equals its creation order. Use [DisjointSetForest] for an element-typed
+/// view that resolves elements to indexes for you.
+///
+/// Operations are amortized near-constant: union by size plus path halving gives
+/// O(&alpha;(n)) per operation, where &alpha; is the inverse Ackermann function,
+/// which is at most 4 for any conceivable n.
+/// @implNote not thread-safe, in other words: should be used by a single thread only
 public final class DisjointSetsCore {
 
     private static final int DEFAULT_CAPACITY = 16;
@@ -65,10 +63,8 @@ public final class DisjointSetsCore {
         this.setCount = 0;
     }
 
-    /**
-     * Adds a new element to the structure, as a set of its own,
-     * and returns the element's zero-based index.
-     */
+    /// Adds a new element to the structure, as a set of its own,
+    /// and returns the element's zero-based index.
     public int makeSet() {
         if (elementCount == parent.length) {
             grow();
@@ -80,11 +76,9 @@ public final class DisjointSetsCore {
         return index;
     }
 
-    /**
-     * Returns the representative of the set that the given element belongs to,
-     * compressing the path walked along the way, so subsequent look-ups of
-     * elements on that path are cheaper.
-     */
+    /// Returns the representative of the set that the given element belongs to,
+    /// compressing the path walked along the way, so subsequent look-ups of
+    /// elements on that path are cheaper.
     public int find(final int element) {
         assertBounds(element);
         var current = element;
@@ -95,13 +89,11 @@ public final class DisjointSetsCore {
         return current;
     }
 
-    /**
-     * Merges the sets containing the two given elements into one.
-     * The larger set keeps its representative, so the merged set's representative
-     * is either {@code find(a)} or {@code find(b)}: no guarantee which.
-     * @return {@code true} when two formerly distinct sets were merged,
-     * {@code false} when both elements already belonged to the same set
-     */
+    /// Merges the sets containing the two given elements into one.
+    /// The larger set keeps its representative, so the merged set's representative
+    /// is either `find(a)` or `find(b)`: no guarantee which.
+    /// @return `true` when two formerly distinct sets were merged,
+    /// `false` when both elements already belonged to the same set
     public boolean union(final int a, final int b) {
         final int rootA = find(a);
         final int rootB = find(b);
@@ -122,40 +114,30 @@ public final class DisjointSetsCore {
         return true;
     }
 
-    /**
-     * Tests whether the two given elements belong to the same set.
-     */
+    /// Tests whether the two given elements belong to the same set.
     public boolean inSameSet(final int a, final int b) {
         return find(a) == find(b);
     }
 
-    /**
-     * Returns the number of elements in the set that the given element belongs to.
-     */
+    /// Returns the number of elements in the set that the given element belongs to.
     public int setSize(final int element) {
         assertBounds(element);
         return setSize[find(element)];
     }
 
-    /**
-     * Number of disjoint sets currently held: starts at zero, grows with
-     * {@link #makeSet()}, shrinks with {@link #union(int, int)}, and is never
-     * below one once at least one element has been added.
-     */
+    /// Number of disjoint sets currently held: starts at zero, grows with
+    /// [#makeSet()], shrinks with [#union(int, int)], and is never
+    /// below one once at least one element has been added.
     public int setCount() {
         return setCount;
     }
 
-    /**
-     * Number of elements held, that is, the largest element index plus one.
-     */
+    /// Number of elements held, that is, the largest element index plus one.
     public int elementCount() {
         return elementCount;
     }
 
-    /**
-     * Drops all unions: every element ends up in a set of its own.
-     */
+    /// Drops all unions: every element ends up in a set of its own.
     public void reset() {
         for (int i = 0; i < elementCount; i++) {
             parent[i] = i;
@@ -164,14 +146,12 @@ public final class DisjointSetsCore {
         setCount = elementCount;
     }
 
-    /**
-     * Visits the sets held, one {@code int[]} of member indexes per set.
-     * Members within a set are in ascending index order, that is, in creation
-     * order; sets are visited in ascending order of their smallest member.
-     * <p>
-     * Partitions the elements: every index is visited exactly once, and the
-     * visited arrays hold no indexes twice.
-     */
+    /// Visits the sets held, one `int[]` of member indexes per set.
+    /// Members within a set are in ascending index order, that is, in creation
+    /// order; sets are visited in ascending order of their smallest member.
+    ///
+    /// Partitions the elements: every index is visited exactly once, and the
+    /// visited arrays hold no indexes twice.
     public void forEachSet(final Consumer<int[]> setConsumer) {
         final var sets = new SetIterator();
         while (sets.hasNext()) {
@@ -179,17 +159,15 @@ public final class DisjointSetsCore {
         }
     }
 
-    /**
-     * Returns a sequential stream over the sets held, one {@code int[]} of member
-     * indexes per set, in the order given by {@link #forEachSet(Consumer)}.
-     * <p>
-     * Sets are handed out one at a time, so no list of all sets is ever built;
-     * the chains linking elements to their set are, however, built when this
-     * method is called, which is the {@code O(n)} part.
-     * @apiNote the stream reads the structure as it is consumed: consuming it
-     * only once, and before any further {@link #union(int, int)} or
-     * {@link #reset()}, is part of the contract
-     */
+    /// Returns a sequential stream over the sets held, one `int[]` of member
+    /// indexes per set, in the order given by [#forEachSet(Consumer)].
+    ///
+    /// Sets are handed out one at a time, so no list of all sets is ever built;
+    /// the chains linking elements to their set are, however, built when this
+    /// method is called, which is the `O(n)` part.
+    /// @apiNote the stream reads the structure as it is consumed: consuming it
+    /// only once, and before any further [#union(int, int)] or
+    /// [#reset()], is part of the contract
     public Stream<int[]> streamSets() {
         return StreamSupport.stream(
                 Spliterators.spliteratorUnknownSize(new SetIterator(), Spliterator.ORDERED),
@@ -198,12 +176,10 @@ public final class DisjointSetsCore {
 
     // -- HELPER
 
-    /**
-     * Walks the sets in order of their smallest member: elements are scanned in
-     * index order and each set is handed out on first sight of any of its members.
-     * The representative cannot drive that order, since union by size may well
-     * leave a non-minimal index as the representative of a merged set.
-     */
+    /// Walks the sets in order of their smallest member: elements are scanned in
+    /// index order and each set is handed out on first sight of any of its members.
+    /// The representative cannot drive that order, since union by size may well
+    /// leave a non-minimal index as the representative of a merged set.
     private final class SetIterator implements Iterator<int[]> {
 
         private final int count;

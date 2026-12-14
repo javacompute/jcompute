@@ -40,9 +40,7 @@ public final class ClProgramJocl extends ClProgram {
         this.id = id;
     }
 
-    /**
-     * @implNote yet only supports contexts bound to only a single device
-     */
+    /// @implNote yet only supports contexts bound to only a single device
     @Override
     public ClProgram build()  {
         var deviceId = ((ClDeviceJocl)getContext().getSingleDeviceElseFail()).id();

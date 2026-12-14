@@ -22,14 +22,14 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
-/// As of JEP 401, {@code this} cannot escape a record constructor context
+/// As of JEP 401, `this` cannot escape a record constructor context
 /// unless the record's components are fully initialized.
 ///
 /// This utility helps to create a LazyConstant that binds an argument for the computing function later (deferred).
 ///
-/// Be aware, the {@link LazyConstant} instance as returned from {@link DeferredLazyConstant#constant()}
-/// will throw a {@link NullPointerException} when its {@code get()} member is called,
-/// if there was no prior binding via {@link DeferredLazyConstant#bind(Object)}.
+/// Be aware, the [LazyConstant] instance as returned from [DeferredLazyConstant#constant()]
+/// will throw a [NullPointerException] when its `get()` member is called,
+/// if there was no prior binding via [DeferredLazyConstant#bind(Object)].
 ///
 /// In other words: <em>don't forget to bind!</em>
 ///
@@ -50,10 +50,8 @@ public final class DeferredLazyConstant<T, R> {
         this.computingFunction = Objects.requireNonNull(computingFunction);
     }
 
-    /**
-     * Each invocation returns a new {@link LazyConstant} instance, that will compute its constant value based on
-     * this instance's {@code computingFunction} and an argument that must be bound exactly once.
-     */
+    /// Each invocation returns a new [LazyConstant] instance, that will compute its constant value based on
+    /// this instance's `computingFunction` and an argument that must be bound exactly once.
     public LazyConstant<R> constant() {
         return LazyConstant.of(()->computingFunction.apply(
                 Objects.requireNonNull(instanceRef.get(), ()->
@@ -61,11 +59,9 @@ public final class DeferredLazyConstant<T, R> {
                         + "Perhaps you forgot to call DeferredLazyConstant#bind(T)")));
     }
 
-    /**
-     * Binds the argument. Must be called exactly once, before {@code get()} on any constant from {@link #constant()}.
-     * @throws IllegalStateException if already bound
-     * @throws NullPointerException if instance is {@code null}
-     */
+    /// Binds the argument. Must be called exactly once, before `get()` on any constant from [#constant()].
+    /// @throws IllegalStateException if already bound
+    /// @throws NullPointerException if instance is `null`
     public void bind(final T instance) {
         if (!instanceRef.compareAndSet(null, Objects.requireNonNull(instance)))
             throw new IllegalStateException("already bound");

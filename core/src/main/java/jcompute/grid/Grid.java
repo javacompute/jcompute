@@ -18,6 +18,8 @@
  */
 package jcompute.grid;
 
+import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import jcompute.core.Shape;
@@ -34,41 +36,84 @@ import jcompute.core.Shape;
 /// @param rowMajor the elements, `rowMajor[i][j]` for position `Pos(i, j)`
 public record Grid<T>(Shape shape, T[][] rowMajor) {
 
+	// -- CONSTRUCTORS
+
     public Grid {
-        if(shape.dimensionCount() != 2) {
-            throw new IllegalArgumentException("Grid requires a 2D shape, got " + shape.dimensionCount() + "D");
-        }
+        if(shape.dimensionCount() != 2)
+			throw new IllegalArgumentException("Grid requires a 2D shape, got " + shape.dimensionCount() + "D");
+    }
+
+    public Grid(final T[][] rowMajor) {
+        this(Shape.of(rowMajor.length, rowMajor[0].length), rowMajor);
+    }
+
+    @SuppressWarnings("unchecked")
+	public Grid(final Shape shape, final Class<T> elementType) {
+        this(shape, (T[][]) java.lang.reflect.Array.newInstance(
+        		elementType, Math.toIntExact(shape.sizeI()), Math.toIntExact(shape.sizeJ())));
+    }
+
+    public Grid(final int sizeI, final int sizeJ, final Class<T> elementType) {
+        this(Shape.of(sizeI, sizeJ), elementType);
+    }
+
+    // -- ACCESSORS
+
+    /// The element at the given position, bounds-checked against the shape.
+    /// Returns fallback if out of range.
+    public T get(final int i, final int j, final T fallback) {
+    	return shape.isInRange(i, j)
+    			? rowMajor[i][j]
+				: fallback;
     }
 
     /// The element at the given position, bounds-checked against the shape.
-    public T get(final Pos pos) {
-        check(pos);
-        return rowMajor[pos.i()][pos.j()];
+    /// Returns fallback if out of range.
+    public T get(final Pos pos, final T fallback) {
+        return get(pos.i(), pos.j(), fallback);
+    }
+
+    /// The element at the given position, bounds-checked against the shape.
+    /// Returns fallback if out of range.
+    public Optional<T> get(final int i, final int j) {
+    	return shape.isInRange(i, j)
+    			? Optional.ofNullable(rowMajor[i][j])
+				: Optional.empty();
+    }
+
+    /// The element at the given position, bounds-checked against the shape.
+    /// Returns fallback if out of range.
+    public Optional<T> get(final Pos pos) {
+        return get(pos.i(), pos.j());
     }
 
     /// Sets the element at the given position, bounds-checked against the shape.
-    public void set(final Pos pos, final T value) {
-        check(pos);
-        rowMajor[pos.i()][pos.j()] = value;
+    /// Returns whether operation was performed (was in range).
+    public boolean set(final int i, final int j, final T value) {
+    	if(!shape.isInRange(i, j))
+    		return false;
+        rowMajor[i][j] = value;
+        return true;
+    }
+
+    /// Sets the element at the given position, bounds-checked against the shape.
+    /// Returns whether operation was performed (was in range).
+    public boolean set(final Pos pos, final T value) {
+    	return set(pos.i(), pos.j(), value);
     }
 
     /// Visits all positions in memory-contiguous order: ascending global
     /// indices, `i` outermost and `j` innermost loop.
-    public void forEach(final PosConsumer onPos) {
+    public void forEach(final Consumer<Pos> onPos) {
         shape.forEachAsInt((i, j) -> onPos.accept(new Pos(i, j)));
     }
 
     /// Streams all positions in memory-contiguous order (see `forEach`).
-    public Stream<Pos> positions() {
+    public Stream<Pos> streamPositions() {
         return shape.stream()
             .mapToObj(gid -> new Pos(
                     Math.toIntExact(shape.i2d(gid)),
                     Math.toIntExact(shape.j2d(gid))));
     }
 
-    private void check(final Pos pos) {
-        if(!pos.inside(shape)) {
-            throw new IndexOutOfBoundsException("position " + pos + " outside grid of shape " + shape);
-        }
-    }
 }

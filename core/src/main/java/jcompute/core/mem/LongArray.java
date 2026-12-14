@@ -68,20 +68,16 @@ public record LongArray(
         return VALUE_LAYOUT;
     }
 
-    /**
-     * Returns the {@code long} value from the underlying buffer at global index {@code gid}.
-     * @param gid the global index into the underlying buffer
-     */
+    /// Returns the `long` value from the underlying buffer at global index `gid`.
+    /// @param gid the global index into the underlying buffer
     public long get(final long gid) {
         return memorySegment.getAtIndex(VALUE_LAYOUT, gid);
     }
 
-    /**
-     * Sets the i-th element of the underlying buffer to given {@code long} value.
-     * @param gid the global index into the underlying buffer
-     * @param value the {@code long} value to copy
-     * @return this
-     */
+    /// Sets the i-th element of the underlying buffer to given `long` value.
+    /// @param gid the global index into the underlying buffer
+    /// @param value the `long` value to copy
+    /// @return this
     public LongArray put(final long gid, final long value) {
         memorySegment.setAtIndex(VALUE_LAYOUT, gid, value);
         return this;

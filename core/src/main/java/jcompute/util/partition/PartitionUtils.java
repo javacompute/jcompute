@@ -28,10 +28,8 @@ import jcompute.util.function.BiLongConsumer;
 @UtilityClass
 public class PartitionUtils {
 
-    /**
-     * Splits given length into n fairly sized chunks,
-     * then visits their start/length values.
-     */
+    /// Splits given length into n fairly sized chunks,
+    /// then visits their start/length values.
     public void visitChunks(final long length, final int n, final BiLongConsumer chunkConsumer) {
         checkArguments(length, n);
         if(length==0) return;
@@ -53,10 +51,8 @@ public class PartitionUtils {
     public record IndexPartition(long start, long length) {
     }
 
-    /**
-     * Splits given length into n fairly sized chunks,
-     * then streams their start/length values.
-     */
+    /// Splits given length into n fairly sized chunks,
+    /// then streams their start/length values.
     public Stream<IndexPartition> streamChunks(final long length, final int n) {
         checkArguments(length, n);
         if(length==0) return Stream.empty();

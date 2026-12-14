@@ -103,9 +103,7 @@ class AStarTest {
 
     // -- HELPER
 
-    /**
-     * Four-connected grid: each step to a neighboring position costs one.
-     */
+    /// Four-connected grid: each step to a neighboring position costs one.
     private static StateSpace<Position> gridSpace(final int width, final int height) {
         return (state, visitor) -> {
             if (state.x() > 0) {

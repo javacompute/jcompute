@@ -18,21 +18,17 @@
  */
 package jcompute.search;
 
-/**
- * Callback for the states handed out by a {@link StateSpace},
- * one state together with the cost of the step that reaches it.
- * @param <S> the state type
- */
+/// Callback for the states handed out by a [StateSpace],
+/// one state together with the cost of the step that reaches it.
+/// @param <S> the state type
 @FunctionalInterface
 public interface SuccessorVisitor<S> {
 
-    /**
-     * Receives one state reachable from the state being expanded,
-     * together with the cost of that single step.
-     * <p>
-     * Step costs are expected to be non-negative: A* stays optimal
-     * only as long as no route ever gets cheaper by taking more steps.
-     */
+    /// Receives one state reachable from the state being expanded,
+    /// together with the cost of that single step.
+    ///
+    /// Step costs are expected to be non-negative: A* stays optimal
+    /// only as long as no route ever gets cheaper by taking more steps.
     void visit(final S successor, final long stepCost);
 
 }

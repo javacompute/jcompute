@@ -46,11 +46,9 @@ final class ClDeviceFFM extends ClDevice {
 
     MemorySegment id() { return address.memorySegment(); }
 
-    /**
-     * Returns a context bound to a single device.
-     * <p>
-     * @apiNote OpenCL supports binding to multiple devices as well
-     */
+    /// Returns a context bound to a single device.
+    ///
+    /// @apiNote OpenCL supports binding to multiple devices as well
     @Override
     public ClContext createContext() {
 		var contextId = _CL.checkedApply2((arena, errcode_ret)-> {

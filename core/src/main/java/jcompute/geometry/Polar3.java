@@ -18,21 +18,13 @@
  */
 package jcompute.geometry;
 
-/**
- * Spherical polar coordinates.
- */
+/// Spherical polar coordinates.
 public record Polar3(
-        /**
-         * radial distance: r ≥ 0
-         */
+        /// radial distance: r ≥ 0
         double r,
-        /**
-         * 0° ≤ θ ≤ 180°, or 0 rad ≤ θ ≤ π rad
-         */
+        /// 0° ≤ θ ≤ 180°, or 0 rad ≤ θ ≤ π rad
         double polarAngleRad,
-        /**
-         * -180° ≤ φ < 180°, or -π rad ≤ φ < π rad
-         */
+        /// -180° ≤ φ < 180°, or -π rad ≤ φ < π rad
         double azimuthRad) {
 
     public final static Polar3 ORIGIN = new Polar3(0, 0, 0);
@@ -59,16 +51,12 @@ public record Polar3(
         return r==0.;
     }
 
-    /**
-     * 0° ≤ θ ≤ 180°, or 0 rad ≤ θ ≤ π rad,
-     */
+    /// 0° ≤ θ ≤ 180°, or 0 rad ≤ θ ≤ π rad,
     public double polarAngleDeg() {
         return Math.toDegrees(polarAngleRad);
     }
 
-    /**
-     * -180° ≤ φ < 180°, or -π rad ≤ φ < π rad
-     */
+    /// -180° ≤ φ < 180°, or -π rad ≤ φ < π rad
     public double azimuthDeg() {
         return Math.toDegrees(azimuthRad);
     }

@@ -72,9 +72,7 @@ public record FloatArray(
     	return this;
     }
 
-    /**
-     * Flattens values into 1D then sequentially imports. Shapes don't require to match.
-     */
+    /// Flattens values into 1D then sequentially imports. Shapes don't require to match.
     public FloatArray copyFrom(final @Nullable float[][] values) {
         if(values==null)
             return this;
@@ -98,20 +96,16 @@ public record FloatArray(
         return VALUE_LAYOUT;
     }
 
-    /**
-     * Returns the {@code double} value from the underlying buffer at global index {@code gid}.
-     * @param gid the global index into the underlying buffer
-     */
+    /// Returns the `double` value from the underlying buffer at global index `gid`.
+    /// @param gid the global index into the underlying buffer
     public float get(final long gid) {
         return memorySegment.getAtIndex(VALUE_LAYOUT, gid);
     }
 
-    /**
-     * Sets the i-th element of the underlying buffer to given {@code double} value.
-     * @param gid the global index into the underlying buffer
-     * @param value the {@code double} value to copy
-     * @return this
-     */
+    /// Sets the i-th element of the underlying buffer to given `double` value.
+    /// @param gid the global index into the underlying buffer
+    /// @param value the `double` value to copy
+    /// @return this
     public FloatArray put(final long gid, final float value) {
         memorySegment.setAtIndex(VALUE_LAYOUT, gid, value);
         return this;
@@ -186,9 +180,7 @@ public record FloatArray(
 
     // -- TRANSFORM
 
-    /**
-     * Reinterprets the underlying memory segment, without modifying it.
-     */
+    /// Reinterprets the underlying memory segment, without modifying it.
     public FloatArray reshape(final Shape newShape) {
         if(newShape.totalSize() != this.shape().totalSize())
             throw new IllegalArgumentException("Total size mismatch: %d <-> %d"
@@ -196,9 +188,7 @@ public record FloatArray(
         return new FloatArray(newShape, memorySegment);
     }
 
-    /**
-     * Transposes first 2 dimensions. Creates a new memory segment in the process.
-     */
+    /// Transposes first 2 dimensions. Creates a new memory segment in the process.
     public FloatArray transpose(final Arena arena) {
         return switch (shape.dimensionCount()){
             case 1 -> this;

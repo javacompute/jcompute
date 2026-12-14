@@ -34,10 +34,8 @@ import org.jspecify.annotations.Nullable;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 
-/**
- * Graph kernel: nodes are referenced by zero-based indexes into an external node list;
- * the kernel reflects the edges by its adjacency list. No multi-edge support.
- */
+/// Graph kernel: nodes are referenced by zero-based indexes into an external node list;
+/// the kernel reflects the edges by its adjacency list. No multi-edge support.
 public final class GraphCore {
 
     public enum GraphCharacteristic {
@@ -74,10 +72,8 @@ public final class GraphCore {
         }
     }
 
-    /**
-     * Builds a directed kernel from a node list, using the given adjacency predicate.
-     * The predicate is tested in both directions for each pair of nodes.
-     */
+    /// Builds a directed kernel from a node list, using the given adjacency predicate.
+    /// The predicate is tested in both directions for each pair of nodes.
     public static <T> GraphCore forAdjacency(final List<T> nodes, final BiPredicate<T, T> adjacency) {
         final int n = nodes.size();
         final var kernel = new GraphCore(n, GraphCharacteristic.directed());
@@ -151,10 +147,8 @@ public final class GraphCore {
         return copy;
     }
 
-    /**
-     * Returns a sub-graph comprised only of nodes as picked per (zero-based) indexes {@code int[]}.
-     * @apiNote assumes nodeIndexes are unique and valid
-     */
+    /// Returns a sub-graph comprised only of nodes as picked per (zero-based) indexes `int[]`.
+    /// @apiNote assumes nodeIndexes are unique and valid
     public GraphCore subGraph(final @Nullable int[] nodeIndexes) {
         var pickedSubset = new IntList(nodeIndexes);
         final int subsize = pickedSubset.size();
@@ -172,28 +166,24 @@ public final class GraphCore {
         return sub;
     }
 
-    /**
-     * Returns the zero-based node indexes along a Hamiltonian cycle, in visiting order,
-     * or empty when the graph has no Hamiltonian cycle. A Hamiltonian cycle visits every
-     * node exactly once and returns to its start; the returned array does not repeat the
-     * start node, so its length equals the node count.
-     * <p>
-     * NP-complete in general; this is an exact backtracking search (see
-     * {@link HamiltonianCycleFinder}). Requires an undirected graph.
-     */
+    /// Returns the zero-based node indexes along a Hamiltonian cycle, in visiting order,
+    /// or empty when the graph has no Hamiltonian cycle. A Hamiltonian cycle visits every
+    /// node exactly once and returns to its start; the returned array does not repeat the
+    /// start node, so its length equals the node count.
+    ///
+    /// NP-complete in general; this is an exact backtracking search (see
+    /// [HamiltonianCycleFinder]). Requires an undirected graph.
     public Optional<int[]> findHamiltonianCycle() {
         requireUndirected();
         return Optional.ofNullable(new HamiltonianCycleFinder(this).findCycle());
     }
 
-    /**
-     * Returns the zero-based node indexes along a Hamiltonian path, in visiting order,
-     * or empty when the graph has no Hamiltonian path. A Hamiltonian path visits every
-     * node exactly once; the returned array's length equals the node count.
-     * <p>
-     * NP-complete in general; this is an exact backtracking search (see
-     * {@link HamiltonianCycleFinder}). Requires an undirected graph.
-     */
+    /// Returns the zero-based node indexes along a Hamiltonian path, in visiting order,
+    /// or empty when the graph has no Hamiltonian path. A Hamiltonian path visits every
+    /// node exactly once; the returned array's length equals the node count.
+    ///
+    /// NP-complete in general; this is an exact backtracking search (see
+    /// [HamiltonianCycleFinder]). Requires an undirected graph.
     public Optional<int[]> findHamiltonianPath() {
         requireUndirected();
         return Optional.ofNullable(new HamiltonianCycleFinder(this).findPath());
@@ -205,10 +195,8 @@ public final class GraphCore {
         }
     }
 
-    /**
-     * Returns a list of {@code int[]},
-     * where each list entry contains the zero-based indexes of the nodes of a weakly connected component.
-     */
+    /// Returns a list of `int[]`,
+    /// where each list entry contains the zero-based indexes of the nodes of a weakly connected component.
     public List<int[]> findWeaklyConnectedNodes() {
         var undirectedGraph = this.isUndirected()
                 ? this
@@ -219,41 +207,35 @@ public final class GraphCore {
                 .toList();
     }
 
-    /**
-     * Returns the shortest path edge count from the start node to the end node,
-     * or {@code -1} when not reachable within {@code maxDepth} hops.
-     * <p>
-     * Delegates to {@link #bidirectionalShortestPathEdgeCount(int, int, int)},
-     * which expands breadth-first from both ends simultaneously.
-     */
+    /// Returns the shortest path edge count from the start node to the end node,
+    /// or `-1` when not reachable within `maxDepth` hops.
+    ///
+    /// Delegates to [#bidirectionalShortestPathEdgeCount(int, int, int)],
+    /// which expands breadth-first from both ends simultaneously.
     public int shortestPathEdgeCount(final int startIndex, final int endIndex, final int maxDepth) {
         return bidirectionalShortestPathEdgeCount(startIndex, endIndex, maxDepth);
     }
 
-    /**
-     * Returns the shortest path edge count from the start node to the end node,
-     * or {@code -1} when not reachable within {@code maxDepth} hops.
-     * <p>
-     * Derives its result from {@link #shortestPath(int, int, int)}:
-     * the path's length minus one.
-     */
+    /// Returns the shortest path edge count from the start node to the end node,
+    /// or `-1` when not reachable within `maxDepth` hops.
+    ///
+    /// Derives its result from [#shortestPath(int, int, int)]:
+    /// the path's length minus one.
     public int bidirectionalShortestPathEdgeCount(final int startIndex, final int endIndex, final int maxDepth) {
         return shortestPath(startIndex, endIndex, maxDepth)
                 .map(path -> path.length - 1)
                 .orElse(-1);
     }
 
-    /**
-     * Returns the zero-based node indexes along a shortest path from the start node
-     * to the end node, both endpoints included, so the array length is the path's
-     * edge count plus one; or empty when not reachable within
-     * {@code maxDepth} hops.
-     * <p>
-     * Speeds up the search by running breadth-first from both ends simultaneously:
-     * each step expands whichever frontier is smaller, so the two searches meet
-     * near the middle of the path. For directed graphs, the backward search
-     * follows reversed edges.
-     */
+    /// Returns the zero-based node indexes along a shortest path from the start node
+    /// to the end node, both endpoints included, so the array length is the path's
+    /// edge count plus one; or empty when not reachable within
+    /// `maxDepth` hops.
+    ///
+    /// Speeds up the search by running breadth-first from both ends simultaneously:
+    /// each step expands whichever frontier is smaller, so the two searches meet
+    /// near the middle of the path. For directed graphs, the backward search
+    /// follows reversed edges.
     public Optional<int[]> shortestPath(final int startIndex, final int endIndex, final int maxDepth) {
         if (startIndex == endIndex) {
             return Optional.of(new int[] { startIndex });
@@ -365,10 +347,8 @@ public final class GraphCore {
         return Optional.of(path);
     }
 
-    /**
-     * Returns the shortest path edge count from the start node until the end-node predicate is satisfied,
-     * or {@code -1} when not reachable within {@code maxDepth} hops.
-     */
+    /// Returns the shortest path edge count from the start node until the end-node predicate is satisfied,
+    /// or `-1` when not reachable within `maxDepth` hops.
     public int shortestPathEdgeCount(final int startIndex, final Predicate<Integer> endNodeReachedPredicate, final int maxDepth) {
         if (endNodeReachedPredicate.test(startIndex)) {
             return 0;
@@ -404,10 +384,8 @@ public final class GraphCore {
 
     // -- HELPER
 
-    /**
-     * Returns adjacency lists of the graph with all edges reversed,
-     * for walking a directed graph backwards from the end node.
-     */
+    /// Returns adjacency lists of the graph with all edges reversed,
+    /// for walking a directed graph backwards from the end node.
     private List<IntList> reverseAdjacency() {
         final var reversed = new ArrayList<IntList>(nodeCount);
         for (int i = 0; i < nodeCount; i++) {

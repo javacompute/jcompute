@@ -225,9 +225,7 @@ class PathFinderTest {
 
     // -- HELPER
 
-    /**
-     * Adjacency lists read as unit-cost steps.
-     */
+    /// Adjacency lists read as unit-cost steps.
     private static StateSpace<Integer> adjacent(final Map<Integer, List<Integer>> adjacency) {
         return (state, visitor) ->
                 adjacency.getOrDefault(state, List.of()).forEach(next -> visitor.visit(next, 1L));
@@ -247,9 +245,7 @@ class PathFinderTest {
         return adjacency;
     }
 
-    /**
-     * Fewest steps from start to goal, or -1 when unreachable.
-     */
+    /// Fewest steps from start to goal, or -1 when unreachable.
     private static int referenceHops(final Map<Integer, List<Integer>> adjacency, final int start, final int goal) {
         final var seen = new HashSet<Integer>();
         final var frontier = new ArrayDeque<Integer>();

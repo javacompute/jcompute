@@ -26,32 +26,28 @@ import java.util.stream.Stream;
 
 import lombok.experimental.UtilityClass;
 
-/**
- * Helpers for {@link Stream}s that the JDK does not provide.
- */
+/// Helpers for [Stream]s that the JDK does not provide.
 @UtilityClass
 public class StreamUtils {
 
-    /**
-     * A {@link Gatherer} mapping each pair of adjacent elements to a result,
-     * yielding n-1 results for n elements: the empty and single-element streams
-     * yield nothing, since neither has a pair.
-     * <p>
-     * Pairs are always (earlier, later) in encounter order, and every element
-     * but the last is the first half of exactly one pair.
-     * <p>
-     * Null elements are silently ignored: they are dropped rather than paired,
-     * so adjacency is computed over the non-null elements only, and a stream of
-     * n elements holding k nulls yields at most n-1-k results. Null <em>results</em>
-     * from the mapper are passed on untouched; only null input is discarded.
-     * To pair nulls, map them to a sentinel before gathering.
-     * <p>
-     * Parallel input is safe: the gatherer is built with
-     * {@link Gatherer#ofSequential java.util.stream.Gatherers#ofSequential},
-     * which gives each thread its own state, so the window stays correct and the
-     * encounter order is preserved.
-     * @param mapper combines an element with its successor
-     */
+    /// A [Gatherer] mapping each pair of adjacent elements to a result,
+    /// yielding n-1 results for n elements: the empty and single-element streams
+    /// yield nothing, since neither has a pair.
+    ///
+    /// Pairs are always (earlier, later) in encounter order, and every element
+    /// but the last is the first half of exactly one pair.
+    ///
+    /// Null elements are silently ignored: they are dropped rather than paired,
+    /// so adjacency is computed over the non-null elements only, and a stream of
+    /// n elements holding k nulls yields at most n-1-k results. Null _results_
+    /// from the mapper are passed on untouched; only null input is discarded.
+    /// To pair nulls, map them to a sentinel before gathering.
+    ///
+    /// Parallel input is safe: the gatherer is built with
+    /// [java.util.stream.Gatherers#ofSequential][Gatherer#ofSequential],
+    /// which gives each thread its own state, so the window stays correct and the
+    /// encounter order is preserved.
+    /// @param mapper combines an element with its successor
     public <T, R> Gatherer<T, ?, R> pairwise(final BiFunction<? super T, ? super T, ? extends R> mapper) {
         return Gatherer.<T, SlidingPair, R>ofSequential(
                 SlidingPair::new,
@@ -61,9 +57,7 @@ public class StreamUtils {
 
     // -- HELPER
 
-    /**
-     * Holds the element awaiting its successor.
-     */
+    /// Holds the element awaiting its successor.
     private static final class SlidingPair {
         private Object previous;
         private boolean hasPrevious;

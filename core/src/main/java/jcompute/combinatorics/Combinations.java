@@ -25,10 +25,8 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class Combinations {
 
-    /**
-     * Also known as {@literal n choose k}.
-     * @return {@code n! / (k!(n-k)!)}
-     */
+    /// Also known as `n choose k`.
+    /// @return `n! / (k!(n-k)!)`
     public BigInteger binomial(final int n, final int k) {
         if ((n == k) || (k == 0))
             return BigInteger.ONE;
@@ -45,10 +43,8 @@ public class Combinations {
         return nominator.divide(divisor);
     }
 
-    /**
-     * Also known as {@literal n choose k}.
-     * @return {@code n! / (k!(n-k)!)}
-     */
+    /// Also known as `n choose k`.
+    /// @return `n! / (k!(n-k)!)`
     public long binomialAsLongValueExact(final int n, final int k) {
         if ((n == k) || (k == 0))
             return 1;

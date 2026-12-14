@@ -22,21 +22,21 @@ import java.util.ArrayList;
 
 import lombok.experimental.UtilityClass;
 
-/// Solvers for systems of linear equations, cf. {@link LinearSystem}.
+/// Solvers for systems of linear equations, cf. [LinearSystem].
 ///
 /// <h2>Exact solving</h2>
 ///
-/// {@link #solveExact} performs Gauss-Jordan elimination over the rationals ({@link Rational}), so results
+/// [#solveExact] performs Gauss-Jordan elimination over the rationals ([Rational]), so results
 /// are exact: no epsilon-tolerance guesswork, no rounding. For systems with small integer coefficients --
 /// e.g. Advent of Code puzzle inputs -- this is both the simplest and the most trustworthy option.
 @UtilityClass
 public class LinearSolver {
 
-    /// Solves {@code A x = b} exactly: Gauss-Jordan elimination with partial pivoting over the rationals.
+    /// Solves `A x = b` exactly: Gauss-Jordan elimination with partial pivoting over the rationals.
     ///
     /// The result reports whether the system is consistent, its rank, the pivot and free columns, the
     /// variables that are determined across the whole solution space, and a particular solution with all
-    /// free variables pinned to zero. See {@link LinearSolution}.
+    /// free variables pinned to zero. See [LinearSolution].
     public static LinearSolution solveExact(final LinearSystem system) {
         final int m = system.rowCount();
         final int n = system.variableCount();

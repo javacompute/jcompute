@@ -37,16 +37,12 @@ public abstract class ClMem implements ClResource {
     @Getter @Accessors(fluent = true) final ClContext context;
     @Getter @Accessors(fluent = true) final JComputeArray computeArray;
 
-    /**
-     * The number of elements contained in the underlying array.
-     */
+    /// The number of elements contained in the underlying array.
     public final long size() {
         return computeArray().shape().totalSize();
     }
 
-    /**
-     * The number bytes (required) for each element in the underlying array.
-     */
+    /// The number bytes (required) for each element in the underlying array.
     public final int sizeOf() {
         return computeArray().bytesPerElement();
     }

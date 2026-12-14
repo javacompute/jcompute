@@ -19,6 +19,7 @@
 package jcompute.grid;
 
 import jcompute.core.Shape;
+import jcompute.util.function.BiIntOperator;
 
 /// A position in a 2D integer grid: a lattice point given by the pair
 /// `{i, j}`.
@@ -35,31 +36,83 @@ public value record Pos(int i, int j) {
     /// The position `{0, 0}`.
     public final static Pos ORIGIN = new Pos(0, 0);
 
+    // -- ARITHMETIC
+
     /// Translates this position by the given offset.
-    public Pos plus(final Pos operand) {
+    public Pos add(final int i, final int j) {
+        return new Pos(this.i + i, this.j + j);
+    }
+    /// Translates this position by the given offset.
+    public Pos add(final Pos operand) {
         return new Pos(i + operand.i, j + operand.j);
     }
 
     /// Translates this position by the negated given offset.
-    public Pos minus(final Pos operand) {
+    public Pos subtract(final int i, final int j) {
+        return new Pos(this.i - i, this.j - j);
+    }
+    /// Translates this position by the negated given offset.
+    public Pos subtract(final Pos operand) {
         return new Pos(i - operand.i, j - operand.j);
     }
 
     /// Scales both components by the given factor.
-    public Pos times(final int factor) {
+    public Pos multiply(final int factor) {
         return new Pos(i * factor, j * factor);
     }
 
-    /// Moves this position one step in the given direction.
-    public Pos moved(final Dir dir) {
-        return plus(dir.step());
+    /// Translates this position by the negated given offset.
+    public Pos apply(final BiIntOperator operator, final int i, final int j) {
+        return new Pos(operator.applyAsInt(this.i, i), operator.applyAsInt(this.j, j));
     }
+    /// Translates this position by the negated given offset.
+    public Pos apply(final BiIntOperator operator, final Pos operand) {
+        return new Pos(operator.applyAsInt(i, operand.i), operator.applyAsInt(j, operand.j));
+    }
+
+    public Pos floorDiv(final Pos operand) {
+        return apply(Math::floorDiv, operand);
+    }
+    public Pos floorMod(final Pos operand) {
+        return apply(Math::floorMod, operand);
+    }
+
+    // -- DISTANCE METRIC
+
+    /// The taxicab (Manhattan) distance to another position:
+    /// `|i - other.i| + |j - other.j|`. This is the canonical admissible
+    /// heuristic for A* search on a grid with unit step costs.
+    public int manhattanDistance(final Pos other) {
+    	return Math.abs(i - other.i) + Math.abs(j - other.j);
+    }
+
+    // -- WALK
+
+    /// Walks from this position one step in the given direction.
+    public Pos walk(final Dir dir) { return add(dir.step()); }
+    /// Short for walk(UP)
+    public Pos up() 	{ return add(Dir.UP.step()); }
+    /// Short for walk(LEFT)
+    public Pos left() 	{ return add(Dir.LEFT.step()); }
+    /// Short for walk(RIGHT)
+    public Pos right() 	{ return add(Dir.RIGHT.step()); }
+    /// Short for walk(DOWN)
+    public Pos down() 	{ return add(Dir.DOWN.step()); }
+
+    // -- RANGE CHECKING
 
     /// Whether this position lies within the bounds of the given shape,
     /// i.e. `0 <= i < sizeI` and `0 <= j < sizeJ`.
-    public boolean inside(final Shape shape) {
+    public boolean isInside(final Shape shape) {
         return 0 <= i && i < shape.sizeI() && 0 <= j && j < shape.sizeJ();
     }
+
+    /// Whether this position lies within the bounds of {(0..maxI),(0..maxJ)}
+    public boolean isInsideZeroBasedClosedRange(final int maxI, final int maxJ) {
+        return 0 <= i && i <= maxI && 0 <= j && j <= maxJ;
+    }
+
+    // -- GLOBAL ID
 
     /// The global (row-major) index of this position within the given shape:
     /// `i * sizeJ + j`, see `Shape.gid2d`.

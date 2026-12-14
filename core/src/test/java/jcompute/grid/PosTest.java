@@ -18,14 +18,10 @@
  */
 package jcompute.grid;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jcompute.core.Shape;
@@ -36,35 +32,46 @@ class PosTest {
     void arithmetic() {
         final var a = new Pos(1, 2);
         final var b = new Pos(3, -4);
-        assertEquals(new Pos(4, -2), a.plus(b));
-        assertEquals(new Pos(-2, 6), a.minus(b));
-        assertEquals(new Pos(2, 4), a.times(2));
-        assertEquals(new Pos(0, 0), a.minus(a));
+        assertEquals(new Pos(4, -2), a.add(b));
+        assertEquals(new Pos(-2, 6), a.subtract(b));
+        assertEquals(new Pos(2, 4), a.multiply(2));
+        assertEquals(new Pos(0, 0), a.subtract(a));
     }
 
     @Test
     void movedInAllDirections() {
         final var p = new Pos(5, 5);
-        assertEquals(new Pos(4, 5), p.moved(Dir.UP));
-        assertEquals(new Pos(5, 6), p.moved(Dir.RIGHT));
-        assertEquals(new Pos(6, 5), p.moved(Dir.DOWN));
-        assertEquals(new Pos(5, 4), p.moved(Dir.LEFT));
+        assertEquals(new Pos(4, 5), p.walk(Dir.UP));
+        assertEquals(new Pos(5, 6), p.walk(Dir.RIGHT));
+        assertEquals(new Pos(6, 5), p.walk(Dir.DOWN));
+        assertEquals(new Pos(5, 4), p.walk(Dir.LEFT));
         // the four unit steps sum to zero
         var q = p;
         for(var d : Dir.values()) {
-            q = q.moved(d);
+            q = q.walk(d);
         }
         assertEquals(p, q);
     }
 
     @Test
+    void manhattanDistance() {
+        assertEquals(0, new Pos(1, 2).manhattanDistance(new Pos(1, 2)));
+        assertEquals(8, new Pos(1, 2).manhattanDistance(new Pos(3, -4))); // |1-3| + |2-(-4)|
+        assertEquals(1, new Pos(0, 0).manhattanDistance(new Pos(0, 1)));
+        assertEquals(1, new Pos(0, 0).manhattanDistance(new Pos(1, 0)));
+        // symmetric
+        assertEquals(new Pos(3, -4).manhattanDistance(new Pos(1, 2)),
+                new Pos(1, 2).manhattanDistance(new Pos(3, -4)));
+    }
+
+    @Test
     void insideAndGid() {
         final var shape = Shape.of(3, 5);
-        assertTrue(new Pos(0, 0).inside(shape));
-        assertTrue(new Pos(2, 4).inside(shape));
-        assertFalse(new Pos(3, 0).inside(shape));
-        assertFalse(new Pos(0, 5).inside(shape));
-        assertFalse(new Pos(-1, 0).inside(shape));
+        assertTrue(new Pos(0, 0).isInside(shape));
+        assertTrue(new Pos(2, 4).isInside(shape));
+        assertFalse(new Pos(3, 0).isInside(shape));
+        assertFalse(new Pos(0, 5).isInside(shape));
+        assertFalse(new Pos(-1, 0).isInside(shape));
         // row-major: gid = i * sizeJ + j
         assertEquals(14L, new Pos(2, 4).gid(shape));
         // gid round-trips through the shape

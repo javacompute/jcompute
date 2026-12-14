@@ -38,19 +38,19 @@ class DirTest {
         assertEquals(Dir.UP, Dir.DOWN.opposite());
         assertEquals(Dir.LEFT, Dir.RIGHT.opposite());
         // clockwise order: UP, RIGHT, DOWN, LEFT
-        assertEquals(Dir.RIGHT, Dir.UP.right());
-        assertEquals(Dir.DOWN, Dir.RIGHT.right());
-        assertEquals(Dir.LEFT, Dir.DOWN.right());
-        assertEquals(Dir.UP, Dir.LEFT.right());
+        assertEquals(Dir.RIGHT, Dir.UP.rotCW());
+        assertEquals(Dir.DOWN, Dir.RIGHT.rotCW());
+        assertEquals(Dir.LEFT, Dir.DOWN.rotCW());
+        assertEquals(Dir.UP, Dir.LEFT.rotCW());
         // counter-clockwise
-        assertEquals(Dir.LEFT, Dir.UP.left());
-        assertEquals(Dir.UP, Dir.RIGHT.left());
-        assertEquals(Dir.RIGHT, Dir.DOWN.left());
-        assertEquals(Dir.DOWN, Dir.LEFT.left());
+        assertEquals(Dir.LEFT, Dir.UP.rotCCW());
+        assertEquals(Dir.UP, Dir.RIGHT.rotCCW());
+        assertEquals(Dir.RIGHT, Dir.DOWN.rotCCW());
+        assertEquals(Dir.DOWN, Dir.LEFT.rotCCW());
         // four right turns return to the start
         var d = Dir.UP;
         for(var k = 0; k < 4; ++k) {
-            d = d.right();
+            d = d.rotCCW();
         }
         assertEquals(Dir.UP, d);
     }

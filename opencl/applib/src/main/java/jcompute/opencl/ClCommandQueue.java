@@ -38,12 +38,10 @@ public abstract class ClCommandQueue implements ClResource {
     protected abstract int enqueueWriteBuffer(ClMem memObj, boolean blocking);
     protected abstract int enqueueReadBuffer(ClMem memObj, boolean blocking);
 
-    /**
-     * Execute OpenCL kernel
-     * @param kernel
-     * @param work_dim - number of dimensions used to specify the global work-items and work-items in
-            the work-group
-     */
+    /// Execute OpenCL kernel
+    /// @param kernel
+    /// @param work_dim - number of dimensions used to specify the global work-items and work-items in
+    ///            the work-group
     protected abstract int enqueueNDRangeKernel(
             ClKernel kernel,
             int work_dim,
@@ -83,9 +81,7 @@ public abstract class ClCommandQueue implements ClResource {
         return this;
     }
 
-    /**
-     * localSize is auto
-     */
+    /// localSize is auto
     public final ClCommandQueue enqueueNDRangeKernel(
             final ClKernel kernel,
             final Shape globalSize) {

@@ -22,9 +22,7 @@ import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
-/**
- * Formatter of a graph node, identified by its zero-based index.
- */
+/// Formatter of a graph node, identified by its zero-based index.
 @FunctionalInterface
 public interface NodeFormatter<T> {
 

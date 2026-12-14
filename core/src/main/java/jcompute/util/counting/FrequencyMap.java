@@ -25,22 +25,18 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * Maps each category of type {@code K} to the number of times it occurred
- * in some sample, where categories are derived by a classifier function.
- *
- * @param <K> category (key) type
- */
+/// Maps each category of type `K` to the number of times it occurred
+/// in some sample, where categories are derived by a classifier function.
+///
+/// @param <K> category (key) type
 public record FrequencyMap<K>(Map<K, Integer> counts) {
 
     public FrequencyMap {
         counts = Map.copyOf(counts);
     }
 
-    /**
-     * Categorizes each sample element by the given classifier function,
-     * counting occurrences per category.
-     */
+    /// Categorizes each sample element by the given classifier function,
+    /// counting occurrences per category.
     public static <T, K> FrequencyMap<K> of(
             final Stream<T> sample,
             final Function<? super T, ? extends K> classifier) {
@@ -48,20 +44,16 @@ public record FrequencyMap<K>(Map<K, Integer> counts) {
                 Collectors.groupingBy(classifier, Collectors.summingInt(ignored -> 1))));
     }
 
-    /**
-     * Returns entries sorted by cardinality, ascending.
-     */
+    /// Returns entries sorted by cardinality, ascending.
     public List<Map.Entry<K, Integer>> sortedByCardinality() {
         return counts.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue())
                 .toList();
     }
 
-    /**
-     * Returns a map with the count of the given key decremented by one,
-     * dropping the entry when the count reaches zero.
-     * Keys that are absent are ignored.
-     */
+    /// Returns a map with the count of the given key decremented by one,
+    /// dropping the entry when the count reaches zero.
+    /// Keys that are absent are ignored.
     public FrequencyMap<K> withDecrement(final K key) {
         final var remaining = counts.get(key);
         if (remaining == null || remaining <= 1) {

@@ -18,10 +18,8 @@
  */
 package jcompute.graph;
 
-/**
- * Consumer of an edge, identified by the zero-based node indexes
- * and the respective nodes.
- */
+/// Consumer of an edge, identified by the zero-based node indexes
+/// and the respective nodes.
 @FunctionalInterface
 public interface EdgeConsumer<T> {
 

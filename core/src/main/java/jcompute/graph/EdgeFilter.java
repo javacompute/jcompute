@@ -18,10 +18,8 @@
  */
 package jcompute.graph;
 
-/**
- * Filter deciding whether an edge is of interest,
- * identified by the zero-based node indexes.
- */
+/// Filter deciding whether an edge is of interest,
+/// identified by the zero-based node indexes.
 @FunctionalInterface
 public interface EdgeFilter {
 
@@ -31,10 +29,8 @@ public interface EdgeFilter {
         return (i, j) -> true;
     }
 
-    /**
-     * For example when undirected, edges are reported in one direction only,
-     * that is, when the from-index is less than or equal to the to-index.
-     */
+    /// For example when undirected, edges are reported in one direction only,
+    /// that is, when the from-index is less than or equal to the to-index.
     public static EdgeFilter excludeToLessThanFrom() {
         return (i, j) -> j >= i;
     }

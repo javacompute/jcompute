@@ -18,26 +18,22 @@
  */
 package jcompute.search;
 
-/**
- * Estimates the cost still to pay on the cheapest route from a state
- * to the goal, which is what turns a blind search into A*.
- * <p>
- * An estimate that never overshoots (admissible) keeps the search
- * optimal but may revisit states; an estimate that also never increases
- * faster than the steps themselves (consistent) keeps it optimal and
- * lets each state be settled once.
- * <p>
- * The zero heuristic, {@code state -> 0}, is always admissible and
- * turns the search into Dijkstra's algorithm.
- * @param <S> the state type
- */
+/// Estimates the cost still to pay on the cheapest route from a state
+/// to the goal, which is what turns a blind search into A*.
+///
+/// An estimate that never overshoots (admissible) keeps the search
+/// optimal but may revisit states; an estimate that also never increases
+/// faster than the steps themselves (consistent) keeps it optimal and
+/// lets each state be settled once.
+///
+/// The zero heuristic, `state -> 0`, is always admissible and
+/// turns the search into Dijkstra's algorithm.
+/// @param <S> the state type
 @FunctionalInterface
 public interface Heuristic<S> {
 
-    /**
-     * Returns the estimated cost from the given state to the goal,
-     * never more than the true cost when the estimate is admissible.
-     */
+    /// Returns the estimated cost from the given state to the goal,
+    /// never more than the true cost when the estimate is admissible.
     long estimate(final S state);
 
 }

@@ -30,27 +30,20 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class Timing {
 
-    /**
-     * @return a new 'now' started instance of {@link StopWatch}
-     */
+    /// @return a new 'now' started instance of [StopWatch]
     public StopWatch now() {
         return new StopWatch();
     }
 
-    /**
-     *
-     * @param startedAtSystemNanos
-     * @return a new {@code startedAtSystemNanos} instance of {@link StopWatch}
-     */
+    /// @param startedAtSystemNanos
+    /// @return a new `startedAtSystemNanos` instance of [StopWatch]
     public StopWatch atSystemNanos(final long startedAtSystemNanos) {
         return new StopWatch(startedAtSystemNanos);
     }
 
-    /**
-     * Non thread safe start/stop watch utilizing the currently running
-     * JVM's high-resolution time source.
-     * @implNote using {@link System#nanoTime()} as this is best suited to measure elapsed time
-     */
+    /// Non thread safe start/stop watch utilizing the currently running
+    /// JVM's high-resolution time source.
+    /// @implNote using [System#nanoTime()] as this is best suited to measure elapsed time
     public static final class StopWatch implements Serializable {
         private static final long serialVersionUID = 1L;
 
@@ -66,15 +59,15 @@ public class Timing {
             start();
         }
 
-        /** On repeated calls simply restarts the clock. */
+        /// On repeated calls simply restarts the clock.
         public StopWatch start() {
             t0 = System.nanoTime();
             stopped = false;
             return this;
         }
 
-        /** Snapshots a split time.
-         * Repeated calls will update the measurement value leaving the starting point unchanged. */
+        /// Snapshots a split time.
+        /// Repeated calls will update the measurement value leaving the starting point unchanged.
         public StopWatch stop() {
             t1 = System.nanoTime();
             stopped  = true;
@@ -85,26 +78,20 @@ public class Timing {
             return 0.001 * getMillis();
         }
 
-        /**
-         * @return elapsed nano seconds since started
-         * (or when stopped, the time interval between started and stopped)
-         */
+        /// @return elapsed nano seconds since started
+        /// (or when stopped, the time interval between started and stopped)
         public long getNanos() {
             return stopped ? t1 - t0 : System.nanoTime() - t0 ;
         }
 
-        /**
-         * @return elapsed micro seconds since started
-         * (or when stopped, the time interval between started and stopped)
-         */
+        /// @return elapsed micro seconds since started
+        /// (or when stopped, the time interval between started and stopped)
         public long getMicros() {
             return getNanos()/1000L;
         }
 
-        /**
-         * @return elapsed milli seconds since started
-         * (or when stopped, the time interval between started and stopped)
-         */
+        /// @return elapsed milli seconds since started
+        /// (or when stopped, the time interval between started and stopped)
         public long getMillis() {
             return getNanos()/1000_000L;
         }

@@ -21,12 +21,10 @@ package jcompute.util.function;
 @FunctionalInterface
 public interface LongToStringFunction {
 
-    /**
-     * Applies this function to the given argument.
-     *
-     * @param value the function argument
-     * @return the function result
-     */
+    /// Applies this function to the given argument.
+    ///
+    /// @param value the function argument
+    /// @return the function result
     String applyAsString(long value);
 
 }

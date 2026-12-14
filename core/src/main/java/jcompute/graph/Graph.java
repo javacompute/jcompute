@@ -32,12 +32,10 @@ import org.jspecify.annotations.Nullable;
 import jcompute.util.function.IndexedConsumer;
 import jcompute.util.primitive.LongUtils;
 
-/**
- * Represents a graph, that is, nodes and edges between nodes,
- * as reflected by the {@code Graph}'s core ({@link GraphCore}).
- *
- * @param <T> graph's node type
- */
+/// Represents a graph, that is, nodes and edges between nodes,
+/// as reflected by the `Graph`'s core ([GraphCore]).
+///
+/// @param <T> graph's node type
 public record Graph<T>(
         GraphCore core,
         List<T> nodes,
@@ -59,18 +57,14 @@ public record Graph<T>(
         }
     }
 
-    /**
-     * Returns the node instance at the given zero-based index,
-     * the inverse of the node list position that kernel edges reference.
-     */
+    /// Returns the node instance at the given zero-based index,
+    /// the inverse of the node list position that kernel edges reference.
     public T node(final int nodeIndex) {
         return nodes.get(nodeIndex);
     }
 
-    /**
-     * Returns the zero-based index of the given node instance,
-     * or empty when the node is not part of this graph.
-     */
+    /// Returns the zero-based index of the given node instance,
+    /// or empty when the node is not part of this graph.
     public Optional<Integer> nodeIndex(final T node) {
         return Optional.ofNullable(indexByNode.get(node));
     }
@@ -132,9 +126,7 @@ public record Graph<T>(
 
     // -- TRANSFORMATION
 
-    /**
-     * Returns an isomorphic graph with this graph's nodes replaced by given mapping function.
-     */
+    /// Returns an isomorphic graph with this graph's nodes replaced by given mapping function.
     public <R> Graph<R> map(final Function<T, R> nodeMapper) {
         var mappedNodes = nodes.stream()
                 .map(nodeMapper)
@@ -147,9 +139,7 @@ public record Graph<T>(
         return new Graph<>(core, mappedNodes, edgeAttributeByPackedEdgeIndex(), Map.copyOf(indexByMappedNode));
     }
 
-    /**
-     * Returns a sub-graph with any nodes removed from this graph, that do not pass the filter.
-     */
+    /// Returns a sub-graph with any nodes removed from this graph, that do not pass the filter.
     public Graph<T> filter(final Predicate<T> filter) {
         if (nodes.isEmpty())
             return this;
@@ -183,9 +173,7 @@ public record Graph<T>(
 
     // -- EDGE ATTRIBUTE
 
-    /**
-     * For multi-graphs, edge attributes are shared.
-     */
+    /// For multi-graphs, edge attributes are shared.
     public Optional<Object> getEdgeAttribute(final int fromIndex, final int toIndex) {
         final long packedEdgeIndex = core.isUndirected()
                 ? LongUtils.pack(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex))
@@ -196,11 +184,9 @@ public record Graph<T>(
 
     // -- SORTING
 
-    /**
-     * Returns an isomorphic graph that has its node list sorted by given comparator.
-     * <p>
-     * Preserves graph characteristics and edge attributes.
-     */
+    /// Returns an isomorphic graph that has its node list sorted by given comparator.
+    ///
+    /// Preserves graph characteristics and edge attributes.
     public Graph<T> sorted(final Comparator<T> nodeComparator) {
         var sortedNodes = nodes.stream()
                 .sorted(nodeComparator)

@@ -36,9 +36,7 @@ public class BindingProviderFFM extends OpenCLBindingProviderAbstract {
 
     // -- PLATFORMS
 
-    /**
-     * Lists all available OpenCL implementations.
-     */
+    /// Lists all available OpenCL implementations.
     private static List<ClPlatform> createPlatforms() {
 
     	var libPath = new LibraryLocator().locateOpenCL()

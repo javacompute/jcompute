@@ -94,9 +94,7 @@ public final class ClContextBd extends ClContext {
 
     // -- HELPER
 
-    /**
-     * Returns a new memory object for given context.
-     */
+    /// Returns a new memory object for given context.
     private ClMemBd createMemoryInternal(final JComputeArray computeArray, final long clMemMode) {
         long size = computeArray.shape().totalSize();
         int sizeOf = computeArray.bytesPerElement();

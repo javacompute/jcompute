@@ -18,10 +18,8 @@
  */
 package jcompute.graph;
 
-/**
- * Formatter of a graph edge, identified by the zero-based node indexes
- * and the respective nodes.
- */
+/// Formatter of a graph edge, identified by the zero-based node indexes
+/// and the respective nodes.
 @FunctionalInterface
 public interface EdgeFormatter<T> {
 

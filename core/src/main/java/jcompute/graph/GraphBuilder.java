@@ -28,11 +28,9 @@ import org.jspecify.annotations.Nullable;
 
 import jcompute.util.primitive.LongUtils;
 
-/**
- * Builder for a {@link Graph}.
- * @param <T> graph's node type
- * @implNote not thread-safe, in other words: should to be used by a single thread only
- */
+/// Builder for a [Graph].
+/// @param <T> graph's node type
+/// @implNote not thread-safe, in other words: should to be used by a single thread only
 public class GraphBuilder<T> {
 
     @SuppressWarnings("unused")
@@ -44,7 +42,7 @@ public class GraphBuilder<T> {
     private final IntList fromNode = new IntList(4); // best guess initial edge capacity
     private final IntList toNode = new IntList(4); // best guess initial edge capacity
     private final Map<Long, Object> edgeAttributeByPackedEdgeIndex = new HashMap<>();
-    /** created only if triggered by {@link #addEdge(Object, Object)} or {@link #addEdge(Object, Object, Object)} */
+    /// created only if triggered by [#addEdge(Object, Object)] or [#addEdge(Object, Object, Object)]
     private Map<T, Integer> nodeIndexByNode = null;
 
     GraphBuilder(
@@ -63,20 +61,16 @@ public class GraphBuilder<T> {
         return new GraphBuilder<>(nodeType, GraphCore.GraphCharacteristic.undirected());
     }
 
-    /**
-     * Adds a new node to the graph, respecting node equality, that is,
-     * no duplicates are added.
-     * @apiNote duplicates with respect to {@link Object#equals} are not added
-     */
+    /// Adds a new node to the graph, respecting node equality, that is,
+    /// no duplicates are added.
+    /// @apiNote duplicates with respect to [Object#equals] are not added
     public GraphBuilder<T> addNode(final T node) {
         addNodeHonoringIndexMap(node);
         return this;
     }
 
-    /**
-     * Adds a new edge to the graph. Indices are zero-based references to the node list.
-     * @apiNote Indices are not bound checked until the {@link #build()} method is called
-     */
+    /// Adds a new edge to the graph. Indices are zero-based references to the node list.
+    /// @apiNote Indices are not bound checked until the [#build()] method is called
     public GraphBuilder<T> addEdge(final int fromIndex, final int toIndex) {
         // no bound check here, but later when the kernel is built
         fromNode.add(fromIndex);
@@ -84,10 +78,8 @@ public class GraphBuilder<T> {
         return this;
     }
 
-    /**
-     * Variant of {@link #addEdge(int, int)}, that stores an arbitrary attribute with the edge.
-     * @see #addEdge(int, int)
-     */
+    /// Variant of [#addEdge(int, int)], that stores an arbitrary attribute with the edge.
+    /// @see #addEdge(int, int)
     public GraphBuilder<T> addEdge(final int fromIndex, final int toIndex, final @Nullable Object edgeAttribute) {
         addEdge(fromIndex, toIndex);
         final long packedEdgeIndex = isUndirected
@@ -99,19 +91,15 @@ public class GraphBuilder<T> {
         return this;
     }
 
-    /**
-     * Adds a new edge to the graph.
-     * Also adds any of the 2 given nodes to the node-list, if not already added before.
-     */
+    /// Adds a new edge to the graph.
+    /// Also adds any of the 2 given nodes to the node-list, if not already added before.
     public GraphBuilder<T> addEdge(final T from, final T to) {
         addEdge(from, to, null);
         return this;
     }
 
-    /**
-     * Variant of {@link #addEdge(Object, Object)}, that stores an arbitrary attribute with the edge.
-     * @see #addEdge(Object, Object)
-     */
+    /// Variant of [#addEdge(Object, Object)], that stores an arbitrary attribute with the edge.
+    /// @see #addEdge(Object, Object)
     public GraphBuilder<T> addEdge(final T from, final T to, final @Nullable Object edgeAttribute) {
         final int fromIndex = indexOfWithAdd(from);
         final int toIndex = indexOfWithAdd(to);
@@ -119,16 +107,12 @@ public class GraphBuilder<T> {
         return this;
     }
 
-    /**
-     * Current node count. It increments with each node added.
-     */
+    /// Current node count. It increments with each node added.
     public int nodeCount() {
         return nodeList.size();
     }
 
-    /**
-     * Current edge count. It increments with each edge added.
-     */
+    /// Current edge count. It increments with each edge added.
     public int edgeCount() {
         return fromNode.size();
     }

@@ -99,10 +99,8 @@ public record Q6KBlockReader(MemorySegment memorySegment) {
         return Float.float16ToFloat(memorySegment.get(ValueLayout.JAVA_SHORT, blockOffset + 128 + 64 + 16));
     }
 
-    /**
-     * @param msf ByteVector.SPECIES_256
-     * @param lsf ByteVector.SPECIES_512
-     */
+    /// @param msf ByteVector.SPECIES_256
+    /// @param lsf ByteVector.SPECIES_512
     private ByteVector q0(final ByteVector msf, final ByteVector lsf) {
         return lsf
             .castShape(ByteVector.SPECIES_256, 0)
@@ -113,10 +111,8 @@ public record Q6KBlockReader(MemorySegment memorySegment) {
                 .and((byte) 0b110000))
             .sub((byte) 32);
     }
-    /**
-     * @param msf ByteVector.SPECIES_256
-     * @param lsf ByteVector.SPECIES_512
-     */
+    /// @param msf ByteVector.SPECIES_256
+    /// @param lsf ByteVector.SPECIES_512
     private ByteVector q1(final ByteVector msf, final ByteVector lsf) {
         return lsf
             .castShape(ByteVector.SPECIES_256, 1)
@@ -127,10 +123,8 @@ public record Q6KBlockReader(MemorySegment memorySegment) {
                 .and((byte) 0b110000))
             .sub((byte) 32);
     }
-    /**
-     * @param msf ByteVector.SPECIES_256
-     * @param lsf ByteVector.SPECIES_512
-     */
+    /// @param msf ByteVector.SPECIES_256
+    /// @param lsf ByteVector.SPECIES_512
     private ByteVector q2(final ByteVector msf, final ByteVector lsf) {
         return lsf
             .castShape(ByteVector.SPECIES_256, 0)
@@ -141,10 +135,8 @@ public record Q6KBlockReader(MemorySegment memorySegment) {
                 .and((byte) 0b110000))
             .sub((byte) 32);
     }
-    /**
-     * @param msf ByteVector.SPECIES_256
-     * @param lsf ByteVector.SPECIES_512
-     */
+    /// @param msf ByteVector.SPECIES_256
+    /// @param lsf ByteVector.SPECIES_512
     private ByteVector q3(final ByteVector msf, final ByteVector lsf) {
         return lsf
             .castShape(ByteVector.SPECIES_256, 1)

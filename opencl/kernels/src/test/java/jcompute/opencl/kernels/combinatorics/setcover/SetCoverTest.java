@@ -58,14 +58,12 @@ class SetCoverTest {
         }
     }
 
-    /**
-     * <pre>
-     * AMD Radeon RX 6950XT: 2800ms per iteration at 225W, 2540MHz (80 CUs)
-     *   - 630Ws per iteration
-     * AMD Radeon RX 7600: 5800ms per iteration at 144W, 2950MHz (32 CUs)
-     *   - 835Ws per iteration
-     * </pre>
-     */
+    /// ```
+    /// AMD Radeon RX 6950XT: 2800ms per iteration at 225W, 2540MHz (80 CUs)
+    ///   - 630Ws per iteration
+    /// AMD Radeon RX 7600: 5800ms per iteration at 144W, 2950MHz (32 CUs)
+    ///   - 835Ws per iteration
+    /// ```
     @Test
     void gpu() {
 

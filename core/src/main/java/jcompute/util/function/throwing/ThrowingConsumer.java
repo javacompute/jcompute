@@ -21,11 +21,9 @@ package jcompute.util.function.throwing;
 @FunctionalInterface
 public interface ThrowingConsumer<T> {
 
-    /**
-     * Consume the supplied argument, potentially throwing an exception.
-     *
-     * @param t the argument to consume
-     */
+    /// Consume the supplied argument, potentially throwing an exception.
+    ///
+    /// @param t the argument to consume
     void accept(T t) throws Throwable;
 
 }

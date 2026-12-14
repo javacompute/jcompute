@@ -20,9 +20,7 @@ package jcompute.geometry;
 
 import java.util.stream.DoubleStream;
 
-/**
- * Cartesian 3 dimensional coordinates.
- */
+/// Cartesian 3 dimensional coordinates.
 public record Cartesian2(double x, double y) {
 
     public final static Cartesian2 ORIGIN = new Cartesian2(0, 0);

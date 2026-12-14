@@ -26,9 +26,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class FloatUtils {
 
-	/**
-	 * always ordered
-	 */
+	/// always ordered
 	public record FloatRange(
 			float startInclusive,
 			float endInclusive) {

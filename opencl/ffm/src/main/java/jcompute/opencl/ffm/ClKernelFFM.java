@@ -54,9 +54,7 @@ final class ClKernelFFM extends ClKernel {
         return opencl_h.clReleaseKernel(id());
     }
 
-    /**
-     * Add OpenCL kernel argument.
-     */
+    /// Add OpenCL kernel argument.
     @Override
     public ClKernel setArg(final int argIndex, final ClMem memObj) {
         try(var arena = Arena.ofConfined()) {

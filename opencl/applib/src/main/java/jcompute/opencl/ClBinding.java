@@ -20,9 +20,7 @@ package jcompute.opencl;
 
 import java.util.List;
 
-/**
- * Entry point into the OpenCL world.
- */
+/// Entry point into the OpenCL world.
 public interface ClBinding {
 
     List<ClPlatform> listPlatforms();
