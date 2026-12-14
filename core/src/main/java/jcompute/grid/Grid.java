@@ -172,7 +172,7 @@ public record Grid<T>(Shape shape, T[][] rowMajor) {
 		var sb = new StringBuilder();
 		for(T[] row : rowMajor) {
 			for(var t : row) {
-				sb.append(t);
+				sb.append(t).append(' ');
 			}
 			sb.append(row).append("\n");
 		}
