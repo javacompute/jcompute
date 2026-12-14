@@ -24,10 +24,13 @@ import java.io.OutputStream;
 import java.io.Serializable;
 import java.util.function.LongConsumer;
 import java.util.stream.LongStream;
+import java.util.stream.Stream;
 
 import jcompute.util.exception.JComputeException;
 import jcompute.util.function.BiIntConsumer;
+import jcompute.util.function.BiIntFunction;
 import jcompute.util.function.BiLongConsumer;
+import jcompute.util.function.BiLongFunction;
 import jcompute.util.function.TriLongConsumer;
 import jcompute.util.io.LongMarshaller;
 
@@ -79,6 +82,14 @@ implements Serializable {
      */
     public LongStream stream() {
         return LongStream.range(0, totalSize());
+    }
+    public <T> Stream<T> stream2d(final BiLongFunction<T> biMapper) {
+        return stream()
+            .mapToObj(gid->biMapper.applyAsLong(i2d(gid), j2d(gid)));
+    }
+    public <T> Stream<T> stream2dInt(final BiIntFunction<T> biMapper) {
+        return stream()
+            .mapToObj(gid->biMapper.applyAsInt(Math.toIntExact(i2d(gid)), Math.toIntExact(j2d(gid))));
     }
 
     /**

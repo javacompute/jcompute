@@ -20,5 +20,5 @@ package jcompute.util.function;
 
 @FunctionalInterface
 public interface BiLongConsumer {
-    void accept(long x, long y);
+    void accept(long i, long j);
 }
