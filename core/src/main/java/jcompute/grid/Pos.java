@@ -82,6 +82,13 @@ public value record Pos(int i, int j) {
     /// The taxicab (Manhattan) distance to another position:
     /// `|i - other.i| + |j - other.j|`. This is the canonical admissible
     /// heuristic for A* search on a grid with unit step costs.
+    public int manhattanDistance(final int i, final int j) {
+    	return Math.abs(i - this.i) + Math.abs(j - this.j);
+    }
+
+    /// The taxicab (Manhattan) distance to another position:
+    /// `|i - other.i| + |j - other.j|`. This is the canonical admissible
+    /// heuristic for A* search on a grid with unit step costs.
     public int manhattanDistance(final Pos other) {
     	return Math.abs(i - other.i) + Math.abs(j - other.j);
     }

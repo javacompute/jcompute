@@ -18,6 +18,9 @@
  */
 package jcompute.grid;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,5 +56,14 @@ class DirTest {
             d = d.rotCCW();
         }
         assertEquals(Dir.UP, d);
+    }
+
+    @Test
+    void streamAndForEachVisitAllInOrder() {
+        final var fromStream = Dir.UP.stream().toList();
+        final var fromForEach = new ArrayList<Dir>();
+        Dir.DOWN.forEach(d -> fromForEach.add(d));
+        assertEquals(List.of(Dir.UP, Dir.RIGHT, Dir.DOWN, Dir.LEFT), fromStream);
+        assertEquals(fromStream, fromForEach);
     }
 }

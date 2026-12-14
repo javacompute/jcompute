@@ -81,4 +81,52 @@ class PosTest {
                 Math.toIntExact(shape.i2d(gid)),
                 Math.toIntExact(shape.j2d(gid))), pos);
     }
+
+    @Test
+    void componentWiseOperations() {
+        final var a = new Pos(1, 2);
+        assertEquals(new Pos(4, 0), a.add(3, -2));
+        assertEquals(new Pos(-2, 4), a.subtract(3, -2));
+        // apply combines this position and the operand component-wise
+        assertEquals(new Pos(3, 2), a.apply(Math::max, 3, -2));
+        assertEquals(new Pos(1, -2), a.apply(Math::min, 3, -2));
+        assertEquals(new Pos(3, 2), a.apply(Math::max, new Pos(3, -4)));
+    }
+
+    @Test
+    void floorDivAndFloorMod() {
+        // floor division rounds towards negative infinity, unlike truncating /
+        assertEquals(new Pos(-1, 2), new Pos(-1, 5).floorDiv(new Pos(3, 2)));
+        // floor modulo takes the sign of the divisor
+        assertEquals(new Pos(2, 1), new Pos(-1, 5).floorMod(new Pos(3, 2)));
+        // positive operands agree with plain division and modulo
+        assertEquals(new Pos(2, 2), new Pos(7, 5).floorDiv(new Pos(3, 2)));
+        assertEquals(new Pos(1, 1), new Pos(7, 5).floorMod(new Pos(3, 2)));
+    }
+
+    @Test
+    void walkShortcuts() {
+        final var p = new Pos(5, 5);
+        assertEquals(new Pos(4, 5), p.up());
+        assertEquals(new Pos(5, 4), p.left());
+        assertEquals(new Pos(5, 6), p.right());
+        assertEquals(new Pos(6, 5), p.down());
+        // shortcuts agree with walk(dir)
+        assertEquals(p.walk(Dir.UP), p.up());
+        assertEquals(p.walk(Dir.LEFT), p.left());
+        assertEquals(p.walk(Dir.RIGHT), p.right());
+        assertEquals(p.walk(Dir.DOWN), p.down());
+        assertEquals(new Pos(0, 0), Pos.ORIGIN);
+    }
+
+    @Test
+    void closedRangeCheck() {
+        final var p = new Pos(2, 4);
+        // the closed range includes the boundary, isInside excludes it
+        assertTrue(p.isInsideZeroBasedClosedRange(2, 4));
+        assertFalse(p.isInside(Shape.of(2, 4)));
+        assertFalse(p.isInsideZeroBasedClosedRange(1, 4));
+        assertFalse(p.isInsideZeroBasedClosedRange(2, 3));
+        assertFalse(new Pos(-1, 0).isInsideZeroBasedClosedRange(2, 2));
+    }
 }
