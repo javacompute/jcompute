@@ -76,6 +76,12 @@ public value record Pos(int i, int j) {
     public Pos floorMod(final Pos operand) {
         return apply(Math::floorMod, operand);
     }
+    public Pos floorDiv(final int i, final int j) {
+        return new Pos(Math.floorDiv(this.i, i), Math.floorDiv(this.j, j));
+    }
+    public Pos floorMod(final int i, final int j) {
+        return new Pos(Math.floorMod(this.i, i), Math.floorMod(this.j, j));
+    }
 
     // -- DISTANCE METRIC
 

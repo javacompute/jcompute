@@ -63,12 +63,12 @@ public enum Dir {
     }
 
     /// Stream directions in order UP, RIGHT, DOWN, LEFT.
-    public Stream<Dir> stream() {
+    public static Stream<Dir> stream() {
         return Stream.of(CLOCKWISE);
     }
 
     /// Visits directions in order UP, RIGHT, DOWN, LEFT.
-    public void forEach(final Consumer<Dir> dirConsumer) {
+    public static void forEach(final Consumer<Dir> dirConsumer) {
         for (Dir dir : CLOCKWISE) {
 			dirConsumer.accept(dir);
 		}
