@@ -1,9 +1,56 @@
 = Linalg
 
-[cols="1m,5a"]
-|===
+The `jcompute-linalg` artifact solves systems of linear equations *exactly*: Gauss-Jordan elimination with partial pivoting over rational arithmetic (`Rational`, backed by `BigInteger`). No epsilon-tolerance guesswork, no rounding — for systems with small integer coefficients (puzzle inputs, combinatorial constraints) this is both the simplest and the most trustworthy option.
 
-| jcompute-linalg
-| Provides exact solvers for systems of linear equations: rational arithmetic ({@code Rational}), a {@code LinearSystem} value object and {@code LinearSolver.solveExact} (Gauss-Jordan elimination over the rationals), reporting rank, free variables and which variables are determined across the whole solution space.
+== Solving a System
 
-|===
+A `LinearSystem` describes `A x = b`: each row holds the variable coefficients followed by the right-hand side:
+
+[source,java]
+----
+var system = LinearSystem.of(3,
+        new long[]{ 2,  1, -1,   8},     // coefficients ..., then rhs
+        new long[]{-3, -1,  2, -11},
+        new long[]{-2,  1,  2,  -3});
+
+var solution = LinearSolver.solveExact(system);
+
+solution.consistent();                   // true
+solution.rank();                         // 3
+solution.freeVariableColumns();          // [] — every variable is pinned
+solution.valueOf(0);                     // Rational 2
+// => x = 2, y = 3, z = -1
+----
+
+== Underdetermined Systems
+
+When variables are free, `LinearSolution` reports the full solution space rather than hiding it. Note how even a *pivot* variable can remain undetermined if its equation involves a free variable:
+
+[source,java]
+----
+var system = LinearSystem.of(2,
+        new long[]{1, 1, 3});            // one equation, two unknowns: x + y = 3
+
+var solution = LinearSolver.solveExact(system);
+
+solution.consistent();                   // true
+solution.rank();                         // 1
+solution.freeVariableColumns();          // [1] — y is free
+solution.determinedVariables();          // [] — even x varies with y (x = 3 - y)
+solution.particularSolution();           // [3, 0] — one solution, free variables pinned to zero
+----
+
+The particular solution pins every free variable to zero and reads off the pivot variables; it is not necessarily minimum-norm. For an inconsistent system `consistent()` is `false` and the particular solution list is empty.
+
+== Rational Arithmetic
+
+`Rational` is a normal-form rational number (`BigInteger` numerator/denominator) with exact `add`, `subtract`, `multiply`, `divide`:
+
+[source,java]
+----
+Rational twoThirds = Rational.of(2).divide(Rational.of(3));   // 2/3, never 0.666...
+twoThirds.add(Rational.ONE);                                   // 5/3
+Rational.of(6).divide(Rational.of(3)).isInteger();             // true
+----
+
+`Rational.valueOf(double)` exists for convenience but approximates — prefer exact construction from integers wherever possible.

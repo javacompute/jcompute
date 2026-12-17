@@ -9,7 +9,6 @@ For more details see https://javacompute.github.io/jcompute[JCompute Documentati
 [IMPORTANT]
 ====
 JCompute is not yet publicly released: no artifacts are published to Maven Central, so you have to build and install it from source yourself (see `mvn install` in the repository root).
-The experimental `ai` and `fx` modules will never be part of a public release; their API may change without notice.
 ====
 
 == Areas of Interest

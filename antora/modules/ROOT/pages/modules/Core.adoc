@@ -1,36 +1,157 @@
 = Core
 
-[cols="1m,5a"]
+The `jcompute-core` artifact is JCompute's foundation: general purpose compute data structures and utilities in plain Java. It is deliberately free of OpenCL dependencies, so everything here runs on the CPU without pulling in a binding — and every other module can build on top of it.
+
+JCompute is built against JDK 28 preview features (`value` classes, lazy constants), so compiling code that uses these APIs requires `--enable-preview`.
+
+[cols="1m,3a",options="header"]
 |===
+| Package | Contents
 
-| jcompute-core
-| Foundation module: general purpose compute data structures and utilities. Deliberately free of OpenCL dependencies, so it can be used by every other module (and by plain CPU code) without pulling in a binding.
+| `jcompute.core`
+| `Shape` extents with row-major index math, `MatrixMultiply`, and `mem`: primitive arrays (`ByteArray` ... `LongArray`) backed by `MemorySegment`.
 
-| jcompute.core
-| `Shape` and `MatrixMultiply`, plus `mem`: primitive arrays (`ByteArray` ... `LongArray`) backed by `MemorySegment`.
+| `jcompute.combinatorics`
+| Cartesian product index spaces (`IndexSpace.create(...)`, specialized `IndexSpace0..8`, `IndexSpaceN`) and combination spaces (`CombinationSpace`) — iterated without materializing, sequentially or in parallel.
 
-| jcompute.combinatorics
-| Iterates combinatorial search spaces without materializing them: Cartesian product index spaces (`product.IndexSpace0..8`, `IndexSpaceN`, `IndexSpaceComposite`, `Integrators`) and combinations (`Combinations`, `CombinationSpace`). Consumers receive indices via `MultiIntConsumer` (`jcompute.util.function`).
+| `jcompute.disjoint`
+| Disjoint-set forest (union-find) with union by size and path halving: `DisjointSetsCore` for zero-based indexes, `DisjointSetForest<T>` as the element-typed view.
 
-| jcompute.disjoint
-| Disjoint-set forest (union-find): {@code DisjointSetsCore} partitions zero-based element indexes into disjoint sets, using union by size and path halving for near-constant amortized look-ups; {@code DisjointSetForest<T>} is the element-typed view that resolves elements to indexes, mirroring the {@code Graph}/{@code GraphCore} split. Both enumerate the partition via {@code forEachSet} or a lazy {@code streamSets}: members arrive in the order they were added, sets in order of their first-added member, and sets are handed out one at a time rather than collected.
-
-| jcompute.geometry
+| `jcompute.geometry`
 | Coordinate helpers: `Cartesian2`, `Cartesian3`, `Polar2`, `Polar3`.
 
-| jcompute.graph
-| Lightweight graph support: `Graph`, `GraphCore` and `GraphBuilder` provide adjacency-list based nodes/edges with traversal, sub-graph, filtering, sorting and shortest-path helpers. `GraphCore` is unweighted: edges are existence-only, so shortest paths are hop counts.
+| `jcompute.graph`
+| Adjacency-list graphs (`Graph`, `GraphCore`, `GraphBuilder`) with traversal, hop-count shortest paths, weakly-connected components, Hamiltonian cycle/path search, and sub-graph/filter/map/sorted transformations. Unweighted: edges are existence-only.
 
-| jcompute.grid
-| 2D grid navigation: `Pos` is an integer lattice position (row/column pair) with translation, scaling and movement along a `Dir` (UP/RIGHT/DOWN/LEFT, with `opposite`/`left`/`right` turns); `Pos` provides bounds checking (`inside`) and row-major global indices (`gid`) against a `Shape`. `Grid<T>` pairs a 2D `Shape` with a row-major element array, offering bounds-checked `get`/`set`, row-major `forEach` and a lazy `positions` stream.
+| `jcompute.grid`
+| 2D lattice navigation: `Pos` (a preview value record) moves along `Dir` with bounds checking against a `Shape`; `Grid<T>` pairs a shape with row-major storage.
 
-| jcompute.search
-| Traversals over an implicit `StateSpace<S>`: `PathFinder` offers breadth-first and depth-first routes, `PathFinder.Outcome` carries the route and its step count, and a heuristic turns the same traversal into A*. Weighted routes sum step costs; unweighted ones count steps.
+| `jcompute.search`
+| BFS, DFS and A* over an implicit `StateSpace<S>` — states need not be enumerable up front.
 
-| jcompute.util
-| General purpose utilities: `function` (consumer/function interfaces), `primitive` (packing utils), `io` (marshalling, compression), `partition`, `stream`, `timing`, `exception`.
-
-| jcompute.util.stream
-| `StreamUtils.pairwise` gathers adjacent element pairs into a `Gatherer`, yielding n-1 results for n elements; null elements are ignored rather than paired.
-
+| `jcompute.util`
+| Function interfaces (`MultiIntConsumer`, ...), primitive packing, io (marshalling, compression), partitioning, streams, timing.
 |===
+
+== Shapes and Arrays
+
+A `Shape` describes an extent; global indices (`gid`) follow the row-major convention with `i` slowest-varying:
+
+[source,java]
+----
+var shape = Shape.of(3, 4);                            // 3 rows x 4 columns
+shape.forEach((long i, long j) -> System.out.printf("(%d,%d)%n", i, j));
+long gid = shape.gid2d(1, 2);                         // == 1 * 4 + 2 == 6
+----
+
+Primitive arrays in `jcompute.core.mem` are backed by a `MemorySegment` from an `Arena`, which also makes them the natural buffer source for OpenCL (see xref:modules/OpenCL.adoc[OpenCL]):
+
+[source,java]
+----
+try (var arena = Arena.ofConfined()) {
+    var values = DoubleArray.of(arena, Shape.of(128));
+    values.shape().forEach(gid -> values.put(gid, gid * 2.0));
+    double v = values.get(7);                         // 14.0
+}
+----
+
+`MatrixMultiply` multiplies `MemorySegment`-backed float matrices:
+
+[source,java]
+----
+try (var arena = Arena.ofConfined()) {
+    var a = FloatArray.wrap2D(arena, new float[][] {{1, 2}, {3, 4}});
+    var b = FloatArray.wrap2D(arena, new float[][] {{5, 6}, {7, 8}});
+    var c = MatrixMultiply.multiply(arena, a, b);     // [[19, 22], [43, 50]]
+}
+----
+
+== Enumerating Search Spaces
+
+Index spaces span the Cartesian product of integer ranges. Tuples are produced on demand — the space itself is never materialized — and visiting can be sequential or parallel:
+
+[source,java]
+----
+var product = IndexSpace.create(3, 2);                // specialized IndexSpace2 internally
+product.forEachSequential(tuple -> System.out.println(Arrays.toString(tuple)));
+// [0, 0] [0, 1] [1, 0] [1, 1] [2, 0] [2, 1]
+
+BigInteger count = product.cardinality();             // 6 — computed, not counted by iterating
+product.findAny(tuple -> tuple[0] + tuple[1] == 3);   // parallel search for a matching tuple
+----
+
+`IndexSpace.create(int...)` picks the right specialization automatically (up to `IndexSpace8`, then `IndexSpaceN`). Beyond the plain product, `CombinationSpace` iterates strictly ascending tuples — all subsets of a given size from a pool:
+
+[source,java]
+----
+var space = new CombinationSpace(6, 2);               // 2-subsets of {0..5}: C(6, 2) = 15
+space.forEach(tuple -> System.out.println(Arrays.toString(tuple)));
+// [0, 1] [0, 2] ... [4, 5]
+
+// branch pruning: the predicate is tested against every partial tuple as it is built,
+// so branches that fail are never expanded
+space.forEach(prefix -> prefix[0] < 3,               // only subsets starting below 3
+        tuple -> System.out.println(Arrays.toString(tuple)));
+----
+
+Both spaces offer `stream()` / `streamParallel()` variants and a parallel `findAny(predicate)`.
+
+== Graphs
+
+`GraphBuilder` assembles nodes and edges; the resulting `Graph<T>` pairs the index-based adjacency structure (`GraphCore`) with a node list:
+
+[source,java]
+----
+var graph = GraphBuilder.undirected(String.class)
+        .addNode("A").addNode("B").addNode("C").addNode("D")
+        .addEdge("A", "B")
+        .addEdge("B", "C")
+        .addEdge("C", "D")
+        .build();
+
+graph.visitNeighbors(1, node -> System.out.println(node));   // A, C — neighbors of "B"
+
+// hop counts: edges are unweighted, so this is the fewest-edges route
+Optional<int[]> path = graph.core().shortestPath(0, 3, Integer.MAX_VALUE); // [0, 1, 2, 3]
+----
+
+`GraphCore` additionally provides bidirectional shortest paths (with a depth limit), weakly-connected components (`findWeaklyConnectedNodes`), Hamiltonian cycle and path search, and `subGraph(int[])`. On the typed view, `map`, `filter` and `sorted` produce derived graphs.
+
+== Grids and Positions
+
+`Pos` is a lattice point `{i, j}` (row, column) that supports translation, movement along a `Dir`, bounds checking and Manhattan distance — the canonical admissible heuristic for A* on grids:
+
+[source,java]
+----
+var pos = Pos.ORIGIN.walk(Dir.RIGHT).down();          // {1, 1}
+boolean inside = pos.isInside(Shape.of(3, 4));        // true
+
+var grid = new Grid<Integer>(Shape.of(3, 4), Integer.class);   // all cells null initially
+grid.set(new Pos(0, 0), 7);
+Integer v = grid.get(new Pos(2, 3));                  // bounds-checked read
+
+// or generate all cells up front:
+var factors = new Grid<Integer>(Shape.of(3, 4), Integer.class, p -> p.i() * 10 + p.j());
+----
+
+== Search
+
+A `StateSpace` only has to answer one question — "what can I reach from here, and at what cost?" — which lets BFS, DFS and A* run over implicit (even unbounded) state spaces:
+
+[source,java]
+----
+StateSpace<Integer> steps = (state, visitor) -> {
+    if (state > 0) visitor.visit(state - 1, 1);       // successor, step cost
+    if (state < 9) visitor.visit(state + 1, 1);
+};
+
+var finder = new PathFinder<>(steps);
+
+// breadth-first: shortest route in steps
+finder.findPathBreadthFirst(0, state -> state == 4)
+        .ifPresent(outcome -> System.out.println(outcome.path()));   // [0, 1, 2, 3, 4]
+
+// A*: cheapest route by cost; a zero heuristic would make this Dijkstra
+finder.findPath(0, state -> state == 9, state -> (long) Math.abs(9 - state))
+        .ifPresent(outcome -> System.out.printf("cost %d via %s%n", outcome.cost(), outcome.path()));
+----

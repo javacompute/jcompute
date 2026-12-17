@@ -1,24 +1,120 @@
 = OpenCL
 
-[cols="1m,5a"]
+JCompute's OpenCL stack is layered so that user code depends only on a thin, backend-independent API (`jcompute-opencl-applib`); the concrete binding is discovered at runtime via `ServiceLoader`:
+
+[cols="1m,3a",options="header"]
+|===
+| Artifact | Role
+
+| `jcompute-opencl-applib`
+| The API: `ClPlatform`, `ClDevice`, `ClContext`, `ClCommandQueue`, `ClProgram`, `ClKernel`, `ClMem`, plus the binding SPI. No native code of its own.
+
+| `jcompute-opencl-ffm`
+| Binding via Java FFM (Project Panama), downcalling into libOpenCL directly. Optional — pick one binding at runtime.
+
+| `jcompute-opencl-bytedeco`
+| Binding via JavaCPP/Bytedeco presets. Optional.
+
+| `jcompute-opencl-jocl`
+| Binding via JOCL (org.jocl). Optional.
+
+| `jcompute-opencl-kernels`
+| Ready-made GPU solvers built on the applib API, currently set cover (`SetCoverKernels`). Requires a binding on the classpath at runtime.
 |===
 
-| jcompute-opencl-applib
-| Thin API layer for Java OpenCL programming.
+Device selection goes through `ClPreferredDeviceComparator`; a new binding is just another module implementing `OpenCLBindingProvider`.
 
-| jcompute-opencl-ffm
-| Java Binding for OpenCL (optional)
+== Device Discovery
 
-| jcompute-opencl-bytedeco
-| Java Binding for OpenCL (optional)
+The applib surfaces everything the active bindings see:
 
-| jcompute-opencl-jocl
-| Java Binding for OpenCL (optional)
+[source,java]
+----
+// enumerate all platforms and their devices
+ClPlatform.listPlatforms().forEach(platform ->
+        platform.getDevices().forEach(device -> System.out.printf("%s [%s]%n",
+                device.getName(), device.getType())));
 
-| jcompute-opencl-kernels
-| GPU-backed compute kernels built on the applib API: set cover solver (`SetCoverKernels`, `SetCoverParams`). Requires a binding on the classpath at runtime.
+// pick a device: the default choice, the best by comparator, or filter yourself
+Optional<ClDevice> gpu = ClDevice.streamAll()
+        .filter(device -> device.getType().isGPU())
+        .findFirst();
+----
 
-|===
+== A Complete Kernel: vecAdd
+
+Host and device side in one go — data lives in a `MemorySegment`-backed array from xref:modules/Core.adoc[Core], which doubles as the kernel buffer source:
+
+[source,c]
+----
+__kernel void vecAdd(__global double* a) {
+    int gid = get_global_id(0);
+    a[gid] += a[gid];
+}
+----
+
+[source,java]
+----
+static final String VEC_ADD_SRC = """
+        __kernel void vecAdd(__global double* a) {
+            int gid = get_global_id(0);
+            a[gid] += a[gid];
+        }
+        """;
+
+void vecAdd(ClDevice device) {
+    try (var arena = Arena.ofConfined()) {
+
+        // host-side data, MemorySegment-backed
+        var mem = DoubleArray.of(arena, Shape.of(128));
+        mem.shape().forEach(gid -> mem.put(gid, gid * 2.0));
+
+        try (var context = device.createContext()) {
+            var queue = context.createQueue();
+
+            // program from source, then the kernel entry point
+            var program = context.createProgram(VEC_ADD_SRC);
+            var kernel = program.createKernel("vecAdd");
+
+            // buffer + arguments
+            var memObj = context.createMemoryReadWrite(mem);
+            kernel.setArgs(memObj);
+
+            // upload, run twice (a[gid] += a[gid]), download
+            queue.enqueueWriteBuffer(memObj);
+            for (int i = 0; i < 2; i++) {
+                queue.enqueueNDRangeKernel(kernel, mem.shape());
+            }
+            queue.enqueueReadBuffer(memObj);
+        }
+
+        // every element is now 4x its index
+        mem.shape().forEach(gid -> assert mem.get(gid) == 4.0 * gid);
+    }
+}
+----
+
+`enqueueNDRangeKernel(kernel, globalShape)` derives the work dimensions from the shape; a local (work-group) size can be passed explicitly when tuning matters.
+
+== Ready-Made Kernels: Set Cover
+
+The kernels module ships a GPU set-cover solver. `SetCoverParams` packs candidate sets as bitmasks in colexicographic order (see xref:modules/Core.adoc[Core] for the combination machinery behind it), and the same params drive both a CPU and an OpenCL implementation:
+
+[source,java]
+----
+// v = 35 elements, m = 7 per set, t = 6 sets to cover; kSets packs candidates as bitmasks
+var params = new SetCoverParams(arena, 35, 7, 6, kSets);
+var output = ByteArray.of(arena, params.shape());
+
+// CPU reference implementation:
+new SetCoverKernels.Java64Bit(params, output).run();
+
+// ... or on the device:
+ClDevice.getDefault().ifPresent(device ->
+        new SetCoverKernels.OpenCL64Bit(device, params, output).run());
+----
+
+For a full worked example — including loading packed candidate sets from an LZMA-compressed resource and validating results — see `SetCoverTest` in the kernels module. On an AMD Radeon RX 6950 XT (80 CUs) one iteration of that instance takes roughly 2.8 s.
 
 == Getting Started (Maven)
 

@@ -9,7 +9,6 @@ JCompute Source Code Repository: https://github.com/javacompute/jcompute[GitHub]
 [IMPORTANT]
 ====
 JCompute is not yet publicly released: no artifacts are published to Maven Central, so you have to <<_building_from_source,build and install it from source>> yourself.
-The experimental `ai` and `fx` modules will never be part of a public release; their API may change without notice.
 ====
 
 == Building from Source
