@@ -1,8 +1,4 @@
-* xref:Modules.adoc[Modules]
-** xref:modules/Core.adoc[Core]
-** xref:modules/Linalg.adoc[Linalg]
-** xref:modules/OpenCL.adoc[OpenCL]
-* Examples
-** xref:examples/MandelSet.adoc[MandelSet]
-** xref:examples/SetCovering.adoc[SetCovering]
+* xref:modules/Core.adoc[Core]
+* xref:modules/Linalg.adoc[Linalg]
+* xref:modules/OpenCL.adoc[OpenCL]
 * xref:Resources.adoc[Resources]

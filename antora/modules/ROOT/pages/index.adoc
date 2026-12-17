@@ -6,6 +6,26 @@ JCompute provides a thin *Java* API for *OpenCL* to make *GPU* powered computati
 
 JCompute Source Code Repository: https://github.com/javacompute/jcompute[GitHub]
 
+[IMPORTANT]
+====
+JCompute is not yet publicly released: no artifacts are published to Maven Central, so you have to <<_building_from_source,build and install it from source>> yourself.
+The experimental `ai` and `fx` modules will never be part of a public release; their API may change without notice.
+====
+
+== Building from Source
+
+Requirements: JDK 28 (or later EA build) with preview features enabled, and Maven.
+Note that OpenCL binding tests require a real or virtual OpenCL device.
+
+[source,bash]
+----
+git clone https://github.com/javacompute/jcompute.git
+cd jcompute
+mvn install
+----
+
+After a successful build the artifacts are installed into your local Maven repository and can be used with version `1.0.0-SNAPSHOT`.
+
 == Areas of Interest
 
 Graph Theory, Cartesian Product, Set Covering and more.

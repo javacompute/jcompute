@@ -1,3 +1,9 @@
+[NOTE]
+====
+JCompute is not yet publicly released and no artifacts are published to Maven Central. Until the first release, build from source (`mvn install`) and use version `1.0.0-SNAPSHOT`.
+The coordinates below apply once a release is available.
+====
+
 == Bill of Material (BOM)
 
 [source,xml]

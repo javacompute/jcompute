@@ -6,6 +6,12 @@ JCompute provides a thin *Java* API for *OpenCL* to make *GPU* powered computati
 
 For more details see https://javacompute.github.io/jcompute[JCompute Documentation] 
 
+[IMPORTANT]
+====
+JCompute is not yet publicly released: no artifacts are published to Maven Central, so you have to build and install it from source yourself (see `mvn install` in the repository root).
+The experimental `ai` and `fx` modules will never be part of a public release; their API may change without notice.
+====
+
 == Areas of Interest
 
 Graph Theory, Cartesian Product, Set Covering and more.
@@ -18,11 +24,6 @@ Graph Theory, Cartesian Product, Set Covering and more.
 == Getting Started
 
 include::antora/modules/ROOT/pages/partials/GettingStartedMaven.adoc[leveloffset=1]
-
-Examples:
-
-* https://javacompute.github.io/jcompute/component-main/1.0.0/examples/MandelSet.html[MandelSet]
-* https://javacompute.github.io/jcompute/component-main/1.0.0/examples/SetCovering.html[SetCovering]
 
 == License
 JCompute is _Open Source_ software released under the https://www.apache.org/licenses/LICENSE-2.0.html[Apache 2.0 license].
