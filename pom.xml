@@ -42,7 +42,7 @@ additional
 		<slf4j-api.version>2.0.20</slf4j-api.version>
 
 		<lombok.version>1.18.48</lombok.version>
-		<tukaani-xz.version>1.12</tukaani-xz.version>
+		<tukaani-xz.version>1.13</tukaani-xz.version>
 
 		<!-- testing -->
 		<junit.version>6.1.3</junit.version>
