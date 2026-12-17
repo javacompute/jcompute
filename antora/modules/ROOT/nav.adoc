@@ -1,4 +1,3 @@
-* xref:TerminologyAndResources.adoc[Terminology And Resources]
 * xref:Modules.adoc[Modules]
 ** xref:modules/Core.adoc[Core]
 ** xref:modules/Linalg.adoc[Linalg]
@@ -6,3 +5,4 @@
 * Examples
 ** xref:examples/MandelSet.adoc[MandelSet]
 ** xref:examples/SetCovering.adoc[SetCovering]
+* xref:Resources.adoc[Resources]

@@ -1,4 +1,4 @@
-= Terminology and Resources
+= Resources
 
 OpenCL 2.1 Quick Ref Card: https://www.khronos.org/registry/cl/sdk/2.1/docs/OpenCL-2.1-refcard.pdf
 
@@ -11,7 +11,7 @@ OpenCL 2.1 Quick Ref Card: https://www.khronos.org/registry/cl/sdk/2.1/docs/Open
 
 === Foreign Function and Memory API (FFM) Module (built-in)
 * OpenCL: 2.2 
-* Baseline: Java 26 (preview)
+* Baseline: Java 28 (preview)
 * JVM Options: `--enable-preview --add-modules jdk.incubator.vector`
 
 As generated via *jextract*. 
@@ -32,8 +32,8 @@ jextract \
 ----
 
 === JavaCPP(org.bytedeco)
-* OpenCL: 3.0 
-* Baseline: Java 7 SE
+* OpenCL: 3.1 
+* Baseline: Java 8
 * Project: https://github.com/bytedeco/javacpp-presets/tree/master/opencl
 * Maven: https://mvnrepository.com/artifact/org.bytedeco/opencl
 * Used by: JCompute
@@ -43,13 +43,13 @@ jextract \
 <dependency>
     <groupId>org.bytedeco</groupId>
     <artifactId>opencl-platform</artifactId>
-    <version>3.0-1.5.7</version>
+    <version>3.1-1.5.14</version>
 </dependency>
 ----
 
 === Jocl (jogamp)
 * OpenCL: 1.1 
-* Built with: 1.8.0_60-b27
+* Bytecode target: Java 8
 * Project: https://jogamp.org/jocl/www/
 * Maven: https://mvnrepository.com/artifact/org.jogamp.jocl/jocl
 * Used by: JCompute
@@ -59,13 +59,13 @@ jextract \
 <dependency>
     <groupId>org.jogamp.jocl</groupId>
     <artifactId>jocl</artifactId>
-    <version>2.3.2</version>
+    <version>2.6.0</version>
 </dependency>
 ----
 
 === Jocl (org.jocl)
 * OpenCL: 1.1 (1.2 = ?)
-* Built with: 1.8.0_261
+* Bytecode target: Java 6
 * Project: http://www.jocl.org/
 * Maven: https://mvnrepository.com/artifact/org.jocl/jocl
 * Used by: Bytecoder
@@ -75,7 +75,7 @@ jextract \
 <dependency>
     <groupId>org.jocl</groupId>
     <artifactId>jocl</artifactId>
-    <version>2.0.4</version>
+    <version>2.0.6</version>
 </dependency>
 ----
 
